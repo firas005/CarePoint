@@ -12,6 +12,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * Doctor availability management.
+ * Creates availability windows and generates time slots for future bookings.
+ */
 #[Route('/doctor/availability')]
 class AvailabilityController extends AbstractController
 {

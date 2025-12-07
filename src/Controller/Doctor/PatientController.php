@@ -8,6 +8,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Doctor-facing patient list and history.
+ * Shows unique patients seen by the doctor and their appointment history.
+ */
 #[Route('/doctor/patients')]
 #[IsGranted('ROLE_DOCTOR')]
 class PatientController extends AbstractController

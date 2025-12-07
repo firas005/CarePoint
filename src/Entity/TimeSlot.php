@@ -5,6 +5,10 @@ namespace App\Entity;
 use App\Repository\TimeSlotRepository;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Individual 30-minute booking slot generated from availability.
+ * Linked to one Availability and optionally one Appointment.
+ */
 #[ORM\Entity(repositoryClass: TimeSlotRepository::class)]
 class TimeSlot
 {

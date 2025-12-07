@@ -16,6 +16,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Handles multi-step registration for patients and doctors.
+ * Step 1: Create User with email/password and role.
+ * Step 2: Complete role-specific profile (doctor selects specialities, patient sets age/gender).
+ * Uses session keys to track the pending user between steps.
+ */
 class RegistrationController extends AbstractController
 {
     public function __construct(
@@ -27,6 +33,10 @@ class RegistrationController extends AbstractController
     ) {
     }
 
+    /**
+     * Step 1: Register base user (email/password/names/role) and store pending user in session.
+     * Validates uniqueness of email and required fields.
+     */
     #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
     public function register(Request $request): Response
     {
@@ -74,12 +84,17 @@ class RegistrationController extends AbstractController
         return $this->render('registration/register.html.twig');
     }
 
+    /** Shows role selection screen (optional helper view) */
     #[Route('/register/select-role', name: 'app_register_select_role', methods: ['GET'])]
     public function selectRole(): Response
     {
         return $this->render('registration/select_role.html.twig');
     }
 
+    /**
+     * Step 2 (doctor): Complete doctor profile and assign selected specialities.
+     * Requires pending user data in session; logs the doctor in after completion.
+     */
     #[Route('/register/complete/doctor', name: 'app_register_complete_doctor', methods: ['GET', 'POST'])]
     public function completeDoctor(Request $request): Response
     {
@@ -145,6 +160,10 @@ class RegistrationController extends AbstractController
         ]);
     }
 
+    /**
+     * Step 2 (patient): Complete patient profile (age/gender) and log the user in.
+     * Requires pending user data in session.
+     */
     #[Route('/register/complete/patient', name: 'app_register_complete_patient', methods: ['GET', 'POST'])]
     public function completePatient(Request $request): Response
     {

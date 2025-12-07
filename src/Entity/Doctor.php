@@ -8,6 +8,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Doctor profile entity (description, specialities, availability).
+ * Linked one-to-one with User; owns availabilities, specialities, appointments.
+ */
 #[ORM\Entity(repositoryClass: DoctorRepository::class)]
 class Doctor
 {

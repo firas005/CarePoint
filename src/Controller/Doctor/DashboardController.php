@@ -9,19 +9,53 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * Doctor Dashboard Controller
+ * 
+ * Displays the doctor's homepage after login, showing practice statistics
+ * and quick action buttons (manage availability, view appointments, approve requests).
+ * 
+ * Route prefix: /doctor
+ * Access: Requires ROLE_DOCTOR (configured in security.yaml)
+ */
 #[Route('/doctor')]
 class DashboardController extends AbstractController
 {
+    /**
+     * Constructor injection for database repositories.
+     * 
+     * @param AppointmentRepository $appointmentRepository Used to query appointment statistics
+     * @param PatientRepository $patientRepository Used to count unique patients
+     */
     public function __construct(
         private AppointmentRepository $appointmentRepository,
         private PatientRepository $patientRepository
     ) {
     }
 
+    /**
+     * Display doctor dashboard with practice statistics.
+     * 
+     * This method calculates and displays 6 key metrics:
+     * 1. Total appointments (all time, any status)
+     * 2. Total unique patients (distinct patient count)
+     * 3. This month's appointments (current calendar month)
+     * 4. Upcoming appointments (future + confirmed)
+     * 5. Completed appointments (status = 'completed')
+     * 6. Cancelled appointments (status = 'cancelled')
+     * 
+     * The template (doctor/dashboard.html.twig) displays these stats in cards
+     * and provides quick action buttons for common tasks.
+     * 
+     * @return Response Rendered dashboard with statistics
+     */
     #[Route('/dashboard', name: 'doctor_dashboard', methods: ['GET'])]
     public function index(): Response
     {
+        // Get currently logged-in user
         $user = $this->getUser();
+        
+        // Initialize statistics with default values (0)
         $stats = [
             'total_appointments' => 0,
             'total_patients' => 0,
@@ -31,29 +65,31 @@ class DashboardController extends AbstractController
             'cancelled' => 0,
         ];
 
+        // Only calculate stats if user is authenticated and has a doctor profile
         if ($user instanceof User && $user->getDoctor()) {
             $doctor = $user->getDoctor();
 
-            // Total appointments
+            // Query 1: Count total appointments for this doctor (all time, all statuses)
             $stats['total_appointments'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->andWhere('a.doctor = :doctor')
                 ->setParameter('doctor', $doctor)
                 ->getQuery()
-                ->getScalarResult();
-            $stats['total_appointments'] = count($stats['total_appointments']);
+                ->getScalarResult();  // Returns array of scalar values
+            $stats['total_appointments'] = count($stats['total_appointments']);  // Convert to count
 
-            // Appointments this month
+            // Query 2: Count appointments in current calendar month
+            // Calculate first and last day of current month
             $now = new \DateTimeImmutable();
-            $monthStart = $now->modify('first day of this month');
-            $monthEnd = $now->modify('last day of this month');
+            $monthStart = $now->modify('first day of this month');  // e.g., 2025-01-01 00:00:00
+            $monthEnd = $now->modify('last day of this month');     // e.g., 2025-01-31 23:59:59
 
             $stats['this_month'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
-                ->leftJoin('a.timeSlot', 't')
+                ->leftJoin('a.timeSlot', 't')  // Join to access timeSlot.startTime
                 ->andWhere('a.doctor = :doctor')
-                ->andWhere('t.startTime >= :start')
-                ->andWhere('t.startTime <= :end')
+                ->andWhere('t.startTime >= :start')  // After month start
+                ->andWhere('t.startTime <= :end')    // Before month end
                 ->setParameter('doctor', $doctor)
                 ->setParameter('start', $monthStart)
                 ->setParameter('end', $monthEnd)
@@ -61,7 +97,8 @@ class DashboardController extends AbstractController
                 ->getScalarResult();
             $stats['this_month'] = count($stats['this_month']);
 
-            // Unique patients
+            // Query 3: Count unique patients this doctor has seen
+            // Uses DISTINCT to count each patient only once, even with multiple appointments
             $stats['total_patients'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->select('COUNT(DISTINCT a.patient)')
@@ -70,13 +107,14 @@ class DashboardController extends AbstractController
                 ->getQuery()
                 ->getSingleScalarResult();
 
-            // Upcoming appointments
+            // Query 4: Count upcoming appointments
+            // Criteria: time in future AND confirmed status (not pending/cancelled/completed)
             $stats['upcoming'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->leftJoin('a.timeSlot', 't')
                 ->andWhere('a.doctor = :doctor')
-                ->andWhere('t.startTime > :now')
-                ->andWhere('a.status NOT IN (:statuses)')
+                ->andWhere('t.startTime > :now')  // Future appointments only
+                ->andWhere('a.status NOT IN (:statuses)')  // Exclude these statuses
                 ->setParameter('doctor', $doctor)
                 ->setParameter('now', new \DateTime())
                 ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected'])
@@ -84,7 +122,7 @@ class DashboardController extends AbstractController
                 ->getScalarResult();
             $stats['upcoming'] = count($stats['upcoming']);
 
-            // Completed appointments
+            // Query 5: Count completed appointments
             $stats['completed'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->andWhere('a.doctor = :doctor')
@@ -95,7 +133,7 @@ class DashboardController extends AbstractController
                 ->getScalarResult();
             $stats['completed'] = count($stats['completed']);
 
-            // Cancelled appointments
+            // Query 6: Count cancelled appointments
             $stats['cancelled'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->andWhere('a.doctor = :doctor')
@@ -107,6 +145,8 @@ class DashboardController extends AbstractController
             $stats['cancelled'] = count($stats['cancelled']);
         }
 
+        // Render dashboard template with calculated statistics
+        // Template displays stat cards and action buttons
         return $this->render('doctor/dashboard.html.twig', [
             'stats' => $stats,
         ]);

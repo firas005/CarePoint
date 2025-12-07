@@ -7,6 +7,10 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Patient profile entity (age/gender) linked one-to-one with User.
+ * Holds appointment collection for this patient.
+ */
 #[ORM\Entity(repositoryClass: PatientRepository::class)]
 class Patient
 {

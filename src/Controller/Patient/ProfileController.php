@@ -9,6 +9,10 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Patient profile management (update name, age, gender).
+ * Requires ROLE_PATIENT and updates both User and Patient entities.
+ */
 #[Route('/patient/profile')]
 #[IsGranted('ROLE_PATIENT')]
 class ProfileController extends AbstractController

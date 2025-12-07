@@ -11,9 +11,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * CRUD controller for managing appointments (admin/staff view).
+ * Handles listing, creating, viewing, editing, and deleting appointments.
+ */
 #[Route('/appointment')]
 final class AppointmentController extends AbstractController
 {
+    /** List all appointments */
     #[Route(name: 'app_appointment_index', methods: ['GET'])]
     public function index(AppointmentRepository $appointmentRepository): Response
     {
@@ -22,6 +27,7 @@ final class AppointmentController extends AbstractController
         ]);
     }
 
+    /** Create a new appointment via form */
     #[Route('/new', name: 'app_appointment_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -42,6 +48,7 @@ final class AppointmentController extends AbstractController
         ]);
     }
 
+    /** Show one appointment details */
     #[Route('/{id}', name: 'app_appointment_show', methods: ['GET'])]
     public function show(Appointment $appointment): Response
     {
@@ -50,6 +57,7 @@ final class AppointmentController extends AbstractController
         ]);
     }
 
+    /** Edit an existing appointment */
     #[Route('/{id}/edit', name: 'app_appointment_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
     {
@@ -68,6 +76,7 @@ final class AppointmentController extends AbstractController
         ]);
     }
 
+    /** Delete an appointment (CSRF protected) */
     #[Route('/{id}', name: 'app_appointment_delete', methods: ['POST'])]
     public function delete(Request $request, Appointment $appointment, EntityManagerInterface $entityManager): Response
     {

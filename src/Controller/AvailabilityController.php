@@ -11,9 +11,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * CRUD controller for doctor availability windows (working hours).
+ * Availabilities define days and start/end times from which time slots are generated.
+ */
 #[Route('/availability')]
 final class AvailabilityController extends AbstractController
 {
+    /** List all availability records */
     #[Route(name: 'app_availability_index', methods: ['GET'])]
     public function index(AvailabilityRepository $availabilityRepository): Response
     {
@@ -22,6 +27,7 @@ final class AvailabilityController extends AbstractController
         ]);
     }
 
+    /** Create a new availability window */
     #[Route('/new', name: 'app_availability_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -42,6 +48,7 @@ final class AvailabilityController extends AbstractController
         ]);
     }
 
+    /** Show one availability window */
     #[Route('/{id}', name: 'app_availability_show', methods: ['GET'])]
     public function show(Availability $availability): Response
     {
@@ -50,6 +57,7 @@ final class AvailabilityController extends AbstractController
         ]);
     }
 
+    /** Edit an availability window */
     #[Route('/{id}/edit', name: 'app_availability_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Availability $availability, EntityManagerInterface $entityManager): Response
     {
@@ -68,6 +76,7 @@ final class AvailabilityController extends AbstractController
         ]);
     }
 
+    /** Delete an availability window (CSRF protected) */
     #[Route('/{id}', name: 'app_availability_delete', methods: ['POST'])]
     public function delete(Request $request, Availability $availability, EntityManagerInterface $entityManager): Response
     {

@@ -16,6 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Patient-facing appointment booking flow (multi-step wizard).
+ * Steps: select speciality → select doctor → select slot → select service → confirm booking.
+ * Also uses services to reserve slots and create appointments for the logged-in patient.
+ */
 #[Route('/patient')]
 class AppointmentController extends AbstractController
 {

@@ -8,6 +8,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Medical speciality (e.g., Cardiology, Dermatology).
+ * Many-to-many with doctors; used in booking step 1 filter.
+ */
 #[ORM\Entity(repositoryClass: SpecialityRepository::class)]
 class Speciality
 {

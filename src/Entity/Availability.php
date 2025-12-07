@@ -8,6 +8,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Availability window for a doctor (day of week + start/end time).
+ * Time slots are generated from these windows.
+ */
 #[ORM\Entity(repositoryClass: AvailabilityRepository::class)]
 class Availability
 {

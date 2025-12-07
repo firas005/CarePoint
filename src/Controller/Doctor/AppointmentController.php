@@ -9,6 +9,10 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Doctor-facing appointment management (filter, complete, cancel, reject).
+ * Allows doctors to manage their own appointments with multiple filters.
+ */
 #[Route('/doctor/appointments')]
 #[IsGranted('ROLE_DOCTOR')]
 class AppointmentController extends AbstractController

@@ -9,6 +9,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * Patient-facing doctor directory and detail pages.
+ * Supports filtering doctors by speciality and viewing doctor profiles.
+ */
 #[Route('/patient/doctors')]
 class DoctorController extends AbstractController
 {

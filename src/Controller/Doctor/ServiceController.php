@@ -10,6 +10,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Doctor-facing service management.
+ * Doctors can add/remove services they offer (name, price, description).
+ */
 #[Route('/doctor/services')]
 #[IsGranted('ROLE_DOCTOR')]
 class ServiceController extends AbstractController

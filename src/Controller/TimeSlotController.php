@@ -11,9 +11,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * CRUD controller for individual time slots.
+ * Time slots are typically generated from availability windows and linked to appointments.
+ */
 #[Route('/time/slot')]
 final class TimeSlotController extends AbstractController
 {
+    /** List all time slots */
     #[Route(name: 'app_time_slot_index', methods: ['GET'])]
     public function index(TimeSlotRepository $timeSlotRepository): Response
     {
@@ -22,6 +27,7 @@ final class TimeSlotController extends AbstractController
         ]);
     }
 
+    /** Create a new time slot */
     #[Route('/new', name: 'app_time_slot_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
@@ -42,6 +48,7 @@ final class TimeSlotController extends AbstractController
         ]);
     }
 
+    /** Show one time slot */
     #[Route('/{id}', name: 'app_time_slot_show', methods: ['GET'])]
     public function show(TimeSlot $timeSlot): Response
     {
@@ -50,6 +57,7 @@ final class TimeSlotController extends AbstractController
         ]);
     }
 
+    /** Edit a time slot */
     #[Route('/{id}/edit', name: 'app_time_slot_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, TimeSlot $timeSlot, EntityManagerInterface $entityManager): Response
     {
@@ -68,6 +76,7 @@ final class TimeSlotController extends AbstractController
         ]);
     }
 
+    /** Delete a time slot (CSRF protected) */
     #[Route('/{id}', name: 'app_time_slot_delete', methods: ['POST'])]
     public function delete(Request $request, TimeSlot $timeSlot, EntityManagerInterface $entityManager): Response
     {

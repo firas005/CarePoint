@@ -9,6 +9,9 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/**
+ * Form for defining a doctor's availability window (day of week, start/end time).
+ */
 class AvailabilityType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

@@ -10,6 +10,10 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Doctor profile management (name, description, specialities).
+ * Updates User and Doctor entities; enforces at least one speciality.
+ */
 #[Route('/doctor/profile')]
 #[IsGranted('ROLE_DOCTOR')]
 class ProfileController extends AbstractController

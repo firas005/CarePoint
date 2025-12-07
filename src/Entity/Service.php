@@ -8,6 +8,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * Medical service offered by doctors (name, price, description).
+ * Referenced by appointments to indicate the type of visit.
+ */
 #[ORM\Entity(repositoryClass: ServiceRepository::class)]
 class Service
 {
