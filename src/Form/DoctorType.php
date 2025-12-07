@@ -18,11 +18,11 @@ class DoctorType extends AbstractType
             ->add('description')
             ->add('user', EntityType::class, [
                 'class' => User::class,
-                'choice_label' => 'id',
+                'choice_label' => 'email',
             ])
             ->add('specialities', EntityType::class, [
                 'class' => Speciality::class,
-                'choice_label' => 'id',
+                'choice_label' => 'name',
                 'multiple' => true,
             ])
         ;

@@ -85,4 +85,12 @@ class Speciality
 
         return $this;
     }
+
+    /**
+     * String representation of speciality (required for forms)
+     */
+    public function __toString(): string
+    {
+        return $this->name ?: 'Speciality #' . $this->id;
+    }
 }

@@ -161,6 +161,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return trim($this->firstName . ' ' . $this->lastName);
     }
 
+    /**
+     * String representation of user (required for forms and debugging)
+     */
+    public function __toString(): string
+    {
+        return $this->getName() ?: $this->email ?: 'User #' . $this->id;
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
