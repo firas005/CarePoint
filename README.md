@@ -333,9 +333,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 Author
 
-**Firas**
-- GitHub: [@firas005](https://github.com/firas005)
-
+**Mohamed Firas Ben Hmida**
+**Rym Ben Attia**
+**Kawther Ben Salah**
+**Houssem Eddine Ben Chaabene**
 ## 🙏 Acknowledgments
 
 - Symfony framework and community
@@ -344,4 +345,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Made with ❤️ using Symfony**
+
