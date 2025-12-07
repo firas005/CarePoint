@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Select Time Slot{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Pick a time slot</h1>
+        <p class="muted">Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</p>
+
+        {% if slots is empty %}
+            <p class="muted">No open slots in the next 30 days.</p>
+        {% else %}
+            {% set dayKeys = {} %}
+            {% for slot in slots %}
+                {% set day = slot.startTime|date('Y-m-d') %}
+                {% set dayKeys = dayKeys|merge({ (day): day }) %}
+            {% endfor %}
+            <div class="card" style="position:sticky; top:0; z-index:5; background:#0b1221; margin-bottom:12px;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <strong style="color:#cbd5e1;">Filter by day:</strong>
+                    <button class="btn secondary filter-btn" data-day="all">All</button>
+                    {% for day in dayKeys|keys %}
+                        <button class="btn secondary filter-btn" data-day="{{ day }}">{{ day|date('D, M j') }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="stack" id="slotList">
+                {% for slot in slots %}
+                    {% set dayKey = slot.startTime|date('Y-m-d') %}
+                    <div class="card slot-card" data-day="{{ dayKey }}" style="padding:12px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <div class="pill">{{ slot.startTime|date('D, M j') }}</div>
+                            <div>{{ slot.startTime|date('H:i') }} - {{ slot.endTime|date('H:i') }}</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            {% if slot.isBooked %}
+                                <span class="pill" style="background:#334155; color:#cbd5e1;">Booked</span>
+                                <button class="btn secondary" disabled style="opacity:0.6; cursor:not-allowed;">Unavailable</button>
+                            {% else %}
+                                <span class="pill" style="background:#0f172a; color:#22c55e; border:1px solid #22c55e;">Available</span>
+                                <a class="btn primary" href="{{ path('patient_select_service', { doctorId: doctor.id, slotId: slot.id }) }}">Select</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('patient_select_doctor', { specialityId: doctor.specialities|first ? doctor.specialities|first.id : 0 }) }}">Back to doctors</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.slot-card');
+    buttons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const day = btn.dataset.day;
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            cards.forEach(card => {
+                if (day === 'all' || card.dataset.day === day) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

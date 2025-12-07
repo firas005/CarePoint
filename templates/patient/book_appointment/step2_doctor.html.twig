@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Select Doctor{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Choose a doctor</h1>
+        <p class="muted">Speciality: {{ speciality.name|default('') }}</p>
+
+        {% if doctors is empty %}
+            <p class="muted">No doctors found for this speciality yet.</p>
+        {% else %}
+            <div class="grid-2">
+                {% for doctor in doctors %}
+                    <div class="card" style="padding:16px;">
+                        <h3>Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</h3>
+                        <p class="muted">{{ doctor.description|default('No description provided') }}</p>
+                        <a class="btn primary" href="{{ path('patient_select_slot', { doctorId: doctor.id }) }}">View slots</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('patient_book_appointment') }}">Back to specialities</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,237 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Complete Profile{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Complete your {{ role|default('') }} profile</h1>
+        <p class="muted">Add the details we need to finish your setup.</p>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        {% if role == 'doctor' %}
+            <form method="post" class="stack">
+                <label>Professional Description
+                    <textarea name="description" rows="4" placeholder="e.g. General practitioner with 5 years of experience"></textarea>
+                </label>
+
+                <div class="specialities-section">
+                    <label style="margin-bottom: 0.5rem;">Medical Specialities</label>
+                    <p class="muted" style="font-size:0.875rem; margin: 0 0 1rem 0;">Search and click to select your specialities</p>
+                    
+                    <input type="text" id="specialitySearch" placeholder="Search specialities (e.g. Cardiology, Surgery)..." class="search-input">
+                    
+                    <div id="specialitiesList" class="specialities-list">
+                        {% if allSpecialities is defined and allSpecialities|length > 0 %}
+                            {% for speciality in allSpecialities %}
+                                <label class="speciality-checkbox" data-name="{{ speciality.name }}">
+                                    <input type="checkbox" name="specialities[]" value="{{ speciality.id }}">
+                                    <span>{{ speciality.name }}</span>
+                                </label>
+                            {% endfor %}
+                        {% else %}
+                            <p class="muted" style="grid-column: 1/-1; padding: 1rem; text-align: center;">Loading specialities...</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button class="btn primary" type="submit">Complete Registration</button>
+            </form>
+        {% else %}
+            <form method="post" class="stack">
+                <label>Age
+                    <input type="number" name="age" min="1" max="120" required>
+                </label>
+                <label>Gender
+                    <select name="gender" required>
+                        <option value="">Select...</option>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                        <option value="other">Other</option>
+                        <option value="prefer_not">Prefer not to say</option>
+                    </select>
+                </label>
+                <button class="btn primary" type="submit">Save and continue</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.alert {
+    padding: 1rem;
+    background: #7c2d12;
+    color: #fed7aa;
+    border-left: 4px solid #ea580c;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.specialities-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+}
+
+.search-input {
+    padding: 0.75rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    color: #f1f5f9;
+    font-size: 1rem;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+}
+
+.specialities-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+}
+
+.speciality-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.speciality-checkbox:hover {
+    background: #334155;
+    border-color: #38bdf8;
+    transform: scale(1.02);
+}
+
+.speciality-checkbox input[type="checkbox"] {
+    cursor: pointer;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    accent-color: #38bdf8;
+}
+
+.speciality-checkbox input[type="checkbox"]:checked {
+    background: #38bdf8;
+}
+
+.speciality-checkbox input[type="checkbox"]:checked + span {
+    color: #38bdf8;
+    font-weight: 600;
+}
+
+.speciality-checkbox span {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+    word-break: break-word;
+}
+
+.hidden {
+    display: none;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+input[type="text"], 
+input[type="number"], 
+select, 
+textarea {
+    padding: 0.75rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('specialitySearch');
+    const specialitiesList = document.getElementById('specialitiesList');
+    const checkboxes = specialitiesList ? specialitiesList.querySelectorAll('.speciality-checkbox') : [];
+
+    // Require at least one speciality before submit (client-side guard)
+    const form = document.querySelector('form');
+    if (form && checkboxes.length > 0) {
+        form.addEventListener('submit', function(e) {
+            const anyChecked = specialitiesList.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+            if (!anyChecked) {
+                e.preventDefault();
+                alert('Please select at least one speciality.');
+            }
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = (this.value || '').toLowerCase().trim();
+            let visibleCount = 0;
+
+            checkboxes.forEach(checkbox => {
+                const name = (checkbox.dataset.name || '').toLowerCase().trim();
+                // Match if query is empty or name starts with query
+                const shouldShow = !query || name.startsWith(query);
+                checkbox.classList.toggle('hidden', !shouldShow);
+                if (shouldShow) visibleCount++;
+            });
+
+            // Show message if no results
+            let noResultsMsg = specialitiesList.querySelector('.no-results');
+            if (visibleCount === 0 && query) {
+                if (!noResultsMsg) {
+                    noResultsMsg = document.createElement('div');
+                    noResultsMsg.className = 'no-results';
+                    noResultsMsg.style.cssText = 'grid-column: 1/-1; padding: 1rem; text-align: center; color: #94a3b8; font-size: 0.875rem;';
+                    noResultsMsg.textContent = 'No specialities found matching "' + query + '"';
+                    specialitiesList.appendChild(noResultsMsg);
+                }
+            } else if (noResultsMsg) {
+                noResultsMsg.remove();
+            }
+        });
+
+        // Trigger search on page load to show initial state
+        searchInput.dispatchEvent(new Event('input'));
+    }
+});
+</script>
+{% endblock %}

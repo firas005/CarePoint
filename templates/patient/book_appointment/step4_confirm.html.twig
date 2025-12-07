@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Select Service & Confirm{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Select Service & Confirm</h1>
+        <p class="muted">Choose a service and finalize your booking.</p>
+
+        <div style="background:#0f172a; padding:16px; border-radius:8px; margin:16px 0;">
+            <h3>Appointment Summary</h3>
+            <div class="stack" style="gap:8px;">
+                <div><strong>Doctor:</strong> Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</div>
+                <div><strong>Date & Time:</strong> {{ slot.startTime|date('D, M j, Y H:i') }} - {{ slot.endTime|date('H:i') }}</div>
+            </div>
+        </div>
+
+        <h3>Select a Service</h3>
+        {% if services is empty %}
+            <p class="muted">No services available for this doctor.</p>
+        {% else %}
+            <form method="post" action="{{ path('patient_confirm_appointment') }}" class="stack">
+                <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+                <input type="hidden" name="time_slot_id" value="{{ slot.id }}">
+
+                {% for service in services %}
+                    <label class="service-card" style="display:block; padding:12px; border:1px solid #1e293b; border-radius:8px; cursor:pointer; transition:background 0.2s;" onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+                        <input type="radio" name="service_id" value="{{ service.id }}" required>
+                        <div style="margin-top:8px;">
+                            <strong>{{ service.name }}</strong>
+                            <div class="muted">{{ service.description|default('No description') }}</div>
+                            <div style="margin-top:8px; font-weight:700; color:#38bdf8;">${{ service.price|number_format(2) }}</div>
+                        </div>
+                    </label>
+                {% endfor %}
+
+                <button type="submit" class="btn primary" style="margin-top:16px;">Confirm Booking</button>
+            </form>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('patient_select_slot', { doctorId: doctor.id }) }}">Back to slots</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

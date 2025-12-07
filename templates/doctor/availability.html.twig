@@ -1,0 +1,579 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Manage Availability{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+                <h1>Manage Availability</h1>
+                <p class="muted">Create your schedule and manage time slots.</p>
+            </div>
+            <a href="{{ path('doctor_dashboard') }}" class="btn secondary">← Back to Dashboard</a>
+        </div>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div style="margin:24px 0;">
+            <h3 style="margin-bottom: 1rem; color: #f1f5f9;">Add Availability</h3>
+            
+            <!-- Tab Navigation -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 2px solid #334155;">
+                <button class="tab-btn active" data-tab="single">Single Day</button>
+                <button class="tab-btn" data-tab="multiple">Multiple Days</button>
+            </div>
+
+            <!-- Single Day Tab -->
+            <div id="tab-single" class="tab-content active">
+                <form method="post" class="stack" style="background:#0f172a; padding:16px; border-radius:8px;">
+                    <p class="muted" style="font-size: 0.875rem; margin: 0 0 1rem 0;">Repeats this day for all occurrences in the current month</p>
+                    <label>Day of week
+                        <select name="day_of_week" required>
+                            <option value="">Select day...</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </label>
+                    <div class="grid-2">
+                        <label>Start time
+                            <input type="time" name="start_time" value="09:00" required>
+                        </label>
+                        <label>End time
+                            <input type="time" name="end_time" value="17:00" required>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn primary">Add availability</button>
+                </form>
+            </div>
+
+            <!-- Multiple Days Tab -->
+            <div id="tab-multiple" class="tab-content">
+                <form method="post" action="{{ path('doctor_add_availability_multi') }}" class="stack" style="background:#0f172a; padding:16px; border-radius:8px;">
+                    <p class="muted" style="font-size: 0.875rem; margin: 0 0 1rem 0;">Select multiple days with the same time for all occurrences in the current month</p>
+                    
+                    <label>Days of week
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Monday"> Monday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Tuesday"> Tuesday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Wednesday"> Wednesday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Thursday"> Thursday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Friday"> Friday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Saturday"> Saturday
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; margin: 0; cursor: pointer;">
+                                <input type="checkbox" name="days[]" value="Sunday"> Sunday
+                            </label>
+                        </div>
+                    </label>
+
+                    <div class="grid-2">
+                        <label>Start time
+                            <input type="time" name="start_time_multi" value="09:00" required>
+                        </label>
+                        <label>End time
+                            <input type="time" name="end_time_multi" value="17:00" required>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn primary">Add availability for all selected days</button>
+                </form>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: #f1f5f9;">Your Schedule</h3>
+            {% if availabilities is empty %}
+                <p class="muted">No availability set yet.</p>
+            {% else %}
+                <div class="availability-list">
+                    {% for avail in availabilities %}
+                        <div class="availability-card">
+                            <div>
+                                <strong style="font-size: 1.1rem; color: #f1f5f9;">{{ avail.dayOfWeek }}</strong>
+                                <div style="color: #94a3b8; margin-top: 0.25rem;">{{ avail.startTime|date('H:i') }} - {{ avail.endTime|date('H:i') }}</div>
+                            </div>
+                            <div style="display: flex; gap: 0.75rem;">
+                                <a href="{{ path('doctor_edit_availability', {id: avail.id}) }}" class="btn small" style="background: #1e40af; padding: 0.5rem 1rem;">✏️ Edit</a>
+                                <form method="post" action="{{ path('doctor_delete_availability', {id: avail.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Delete this availability?');">
+                                    <button type="submit" class="btn small" style="background: #7c2d12; padding: 0.5rem 1rem; border: none; cursor: pointer;">🗑️ Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="margin-top:24px;">
+            <h3>Generated Time Slots (Next 100)</h3>
+            {% if slots is empty %}
+                <p class="muted">No slots generated yet. Add availability first.</p>
+            {% else %}
+                <div id="slotsContainer" class="stack">
+                    <!-- Slots will be grouped by day with collapsible sections -->
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+}
+
+.tab-btn.active {
+    color: #a78bfa;
+    border-bottom-color: #a78bfa;
+}
+
+.tab-btn:hover {
+    color: #cbd5e1;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.availability-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.availability-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.availability-card:hover {
+    border-color: #a78bfa;
+    box-shadow: 0 8px 16px rgba(167, 139, 250, 0.15);
+    transform: translateY(-2px);
+}
+
+.day-header {
+    padding: 1rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease;
+    margin-bottom: 0.5rem;
+}
+
+.day-header:hover {
+    background: #334155;
+    border-color: #a78bfa;
+}
+
+.day-header.expanded {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+}
+
+.day-header-title {
+    font-weight: 600;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.day-header-count {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+}
+
+.day-slots {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-top: none;
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.day-slots.expanded {
+    max-height: 1000px;
+    opacity: 1;
+}
+
+.slot-item {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+.slot-item:last-child {
+    border-bottom: none;
+}
+
+.slot-item:hover {
+    background: #1e293b;
+}
+
+.slot-time {
+    color: #f1f5f9;
+    font-weight: 500;
+}
+
+.slot-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.slot-badge.available {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+.slot-badge.booked {
+    background: #7c2d12;
+    color: #fed7aa;
+}
+
+.expand-icon {
+    display: inline-block;
+    transform: rotate(0deg);
+    transition: transform 0.3s ease;
+    color: #a78bfa;
+}
+
+.expand-icon.expanded {
+    transform: rotate(180deg);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabName = this.dataset.tab;
+            
+            // Remove active class from all buttons and contents
+            tabBtns.forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            // Add active class to clicked button and corresponding content
+            this.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        });
+    });
+
+    // Get the slots data from the template
+    const slotsData = {
+        {% for slot in slots %}
+        '{{ slot.startTime|date("Y-m-d") }}': {
+            date: '{{ slot.startTime|date("D, M j") }}',
+            slots: []
+        }{{ not loop.last ? ',' : '' }}
+        {% endfor %}
+    };
+
+    // Populate slots
+    {% for slot in slots %}
+    const slotDate = '{{ slot.startTime|date("Y-m-d") }}';
+    if (slotsData[slotDate]) {
+        slotsData[slotDate].slots.push({
+            time: '{{ slot.startTime|date("H:i") }} - {{ slot.endTime|date("H:i") }}',
+            isBooked: {{ slot.isBooked ? 'true' : 'false' }}
+        });
+    }
+    {% endfor %}
+
+    const container = document.getElementById('slotsContainer');
+    if (!container) return;
+    
+    // Create day groups
+    Object.keys(slotsData).forEach((dateKey, index) => {
+        const dayData = slotsData[dateKey];
+        
+        // Create day header
+        const header = document.createElement('div');
+        header.className = 'day-header';
+        header.innerHTML = `
+            <div class="day-header-title">
+                <span class="expand-icon">▼</span>
+                <strong>${dayData.date}</strong>
+                <span class="day-header-count">${dayData.slots.length} slots</span>
+            </div>
+        `;
+        
+        // Create slots container
+        const slotsDiv = document.createElement('div');
+        slotsDiv.className = 'day-slots';
+        
+        // Add slots
+        dayData.slots.forEach(slot => {
+            const slotEl = document.createElement('div');
+            slotEl.className = 'slot-item';
+            slotEl.innerHTML = `
+                <span class="slot-time">${slot.time}</span>
+                <span class="slot-badge ${slot.isBooked ? 'booked' : 'available'}">
+                    ${slot.isBooked ? 'BOOKED' : 'AVAILABLE'}
+                </span>
+            `;
+            slotsDiv.appendChild(slotEl);
+        });
+        
+        // Toggle functionality
+        header.addEventListener('click', function() {
+            const isExpanded = slotsDiv.classList.contains('expanded');
+            
+            // Close all other day groups
+            document.querySelectorAll('.day-slots.expanded').forEach(el => {
+                if (el !== slotsDiv) {
+                    el.classList.remove('expanded');
+                    el.previousElementSibling.classList.remove('expanded');
+                    el.previousElementSibling.querySelector('.expand-icon').classList.remove('expanded');
+                }
+            });
+            
+            // Toggle current
+            slotsDiv.classList.toggle('expanded');
+            header.classList.toggle('expanded');
+            header.querySelector('.expand-icon').classList.toggle('expanded');
+        });
+        
+        // Auto-open first day group
+        if (index === 0) {
+            setTimeout(() => {
+                header.click();
+            }, 100);
+        }
+        
+        container.appendChild(header);
+        container.appendChild(slotsDiv);
+    });
+});
+</script>
+{% endblock %}
+
+.day-header-title {
+    font-weight: 600;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.day-header-count {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+}
+
+.day-slots {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-top: none;
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+.day-slots.expanded {
+    max-height: 1000px;
+    opacity: 1;
+}
+
+.slot-item {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s ease;
+}
+
+.slot-item:last-child {
+    border-bottom: none;
+}
+
+.slot-item:hover {
+    background: #1e293b;
+}
+
+.slot-time {
+    color: #f1f5f9;
+    font-weight: 500;
+}
+
+.slot-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.slot-badge.available {
+    background: #065f46;
+    color: #d1fae5;
+}
+
+.slot-badge.booked {
+    background: #7c2d12;
+    color: #fed7aa;
+}
+
+.expand-icon {
+    display: inline-block;
+    transform: rotate(0deg);
+    transition: transform 0.3s ease;
+    color: #38bdf8;
+}
+
+.expand-icon.expanded {
+    transform: rotate(180deg);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get the slots data from the template
+    const slotsData = {
+        {% for slot in slots %}
+        '{{ slot.startTime|date("Y-m-d") }}': {
+            date: '{{ slot.startTime|date("D, M j") }}',
+            slots: []
+        }{{ not loop.last ? ',' : '' }}
+        {% endfor %}
+    };
+
+    // Populate slots
+    {% for slot in slots %}
+    const slotDate = '{{ slot.startTime|date("Y-m-d") }}';
+    if (slotsData[slotDate]) {
+        slotsData[slotDate].slots.push({
+            time: '{{ slot.startTime|date("H:i") }} - {{ slot.endTime|date("H:i") }}',
+            isBooked: {{ slot.isBooked ? 'true' : 'false' }}
+        });
+    }
+    {% endfor %}
+
+    const container = document.getElementById('slotsContainer');
+    
+    // Create day groups
+    Object.keys(slotsData).forEach((dateKey, index) => {
+        const dayData = slotsData[dateKey];
+        
+        // Create day header
+        const header = document.createElement('div');
+        header.className = 'day-header';
+        header.innerHTML = `
+            <div class="day-header-title">
+                <span class="expand-icon">▼</span>
+                <strong>${dayData.date}</strong>
+                <span class="day-header-count">${dayData.slots.length} slots</span>
+            </div>
+        `;
+        
+        // Create slots container
+        const slotsDiv = document.createElement('div');
+        slotsDiv.className = 'day-slots';
+        
+        // Add slots
+        dayData.slots.forEach(slot => {
+            const slotEl = document.createElement('div');
+            slotEl.className = 'slot-item';
+            slotEl.innerHTML = `
+                <span class="slot-time">${slot.time}</span>
+                <span class="slot-badge ${slot.isBooked ? 'booked' : 'available'}">
+                    ${slot.isBooked ? 'BOOKED' : 'AVAILABLE'}
+                </span>
+            `;
+            slotsDiv.appendChild(slotEl);
+        });
+        
+        // Toggle functionality
+        header.addEventListener('click', function() {
+            const isExpanded = slotsDiv.classList.contains('expanded');
+            
+            // Close all other day groups
+            document.querySelectorAll('.day-slots.expanded').forEach(el => {
+                if (el !== slotsDiv) {
+                    el.classList.remove('expanded');
+                    el.previousElementSibling.classList.remove('expanded');
+                    el.previousElementSibling.querySelector('.expand-icon').classList.remove('expanded');
+                }
+            });
+            
+            // Toggle current
+            slotsDiv.classList.toggle('expanded');
+            header.classList.toggle('expanded');
+            header.querySelector('.expand-icon').classList.toggle('expanded');
+        });
+        
+        // Auto-open first day group
+        if (index === 0) {
+            setTimeout(() => {
+                header.click();
+            }, 100);
+        }
+        
+        container.appendChild(header);
+        container.appendChild(slotsDiv);
+    });
+});
+</script>
+{% endblock %}

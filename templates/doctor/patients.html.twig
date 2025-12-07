@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Patients{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>👥 My Patients</h1>
+        <p class="muted">Patients who have booked appointments with you.</p>
+
+        {% if patients is empty %}
+            <p class="muted" style="text-align:center;">No patients yet.</p>
+        {% else %}
+            <div class="patient-list">
+                <div class="patient-table-header">
+                    <div class="col-name">Name</div>
+                    <div class="col-age">Age</div>
+                    <div class="col-gender">Gender</div>
+                    <div class="col-appts">Appointments</div>
+                    <div class="col-action">Action</div>
+                </div>
+                {% for patient in patients %}
+                    <div class="patient-row">
+                        <div class="col-name">
+                            <strong>{{ patient.user.firstName }} {{ patient.user.lastName }}</strong>
+                            <div class="patient-email">{{ patient.user.email }}</div>
+                        </div>
+                        <div class="col-age">{{ patient.age }}</div>
+                        <div class="col-gender">{{ patient.gender|capitalize }}</div>
+                        <div class="col-appts">
+                            <span class="badge">-</span>
+                        </div>
+                        <div class="col-action">
+                            <a href="{{ path('doctor_patient_history', {id: patient.id}) }}" class="btn small">History</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('doctor_dashboard') }}">Back to dashboard</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.patient-list {
+    margin: 1.5rem 0;
+}
+
+.patient-table-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+    gap: 1rem;
+    padding: 1rem;
+    background: #0f172a;
+    border-radius: 0.5rem 0.5rem 0 0;
+    border-bottom: 2px solid #38bdf8;
+    font-weight: 600;
+    color: #38bdf8;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+}
+
+.patient-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid #334155;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    transition: all 0.3s ease;
+}
+
+.patient-row:hover {
+    background: #1e293b;
+    border-left: 3px solid #38bdf8;
+    padding-left: calc(1rem - 3px);
+}
+
+.patient-row:last-child {
+    border-bottom: 1px solid #334155;
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.col-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.col-name strong {
+    color: #f1f5f9;
+    font-size: 1rem;
+}
+
+.patient-email {
+    color: #94a3b8;
+    font-size: 0.875rem;
+    font-weight: normal;
+}
+
+.col-age,
+.col-gender,
+.col-appts {
+    color: #e2e8f0;
+    text-align: center;
+}
+
+.badge {
+    display: inline-block;
+    background: #38bdf8;
+    color: #0f172a;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.col-action {
+    text-align: right;
+}
+
+.btn.small {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease;
+    display: inline-block;
+}
+
+.btn.small:hover {
+    background: #38bdf8;
+    color: #0f172a;
+}
+</style>
+{% endblock %}

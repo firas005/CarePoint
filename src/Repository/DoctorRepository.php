@@ -16,6 +16,22 @@ class DoctorRepository extends ServiceEntityRepository
         parent::__construct($registry, Doctor::class);
     }
 
+    /**
+     * Find doctors linked to a speciality id, ordered by last then first name.
+     */
+    public function findBySpecialityId(int $specialityId): array
+    {
+        return $this->createQueryBuilder('d')
+            ->innerJoin('d.user', 'u')
+            ->innerJoin('d.specialities', 's')
+            ->andWhere('s.id = :sid')
+            ->setParameter('sid', $specialityId)
+            ->orderBy('u.lastName', 'ASC')
+            ->addOrderBy('u.firstName', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
     //     * @return Doctor[] Returns an array of Doctor objects
     //     */

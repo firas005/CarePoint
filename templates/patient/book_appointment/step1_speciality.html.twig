@@ -1,0 +1,265 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Select Speciality{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; animation: slideDown 0.5s ease-out;">
+            <div>
+                <h1 style="margin: 0 0 0.5rem 0; background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 2rem;">Pick a speciality</h1>
+                <p class="muted" style="margin: 0; color: #94a3b8;">Start by choosing the speciality you need.</p>
+            </div>
+            <a href="{{ path('patient_dashboard') }}" class="btn-back-dashboard">← Back to Dashboard</a>
+        </div>
+
+        {% if specialities is empty %}
+            <p class="muted">No specialities available yet.</p>
+        {% else %}
+            <div style="margin-bottom:1.5rem; animation: slideDown 0.5s ease-out 0.1s backwards;">
+                <input type="text" id="specialitySearch" placeholder="🔍 Search specialities (e.g. Cardiology, Surgery)..." class="search-input" style="width:100%; padding:0.875rem 1rem; background:#1e293b; border:2px solid #334155; border-radius:0.5rem; color:#f1f5f9; font-size:1rem; transition: all 0.3s ease;">
+            </div>
+
+            <div id="noResults" style="display: none; text-align: center; padding: 2rem; color: #94a3b8;">
+                <p style="font-size: 1.125rem; margin: 0;">No specialities found matching your search.</p>
+            </div>
+
+            <div id="specialitiesList" class="specialities-grid">
+                {% for speciality in specialities %}
+                    <div class="speciality-card" data-name="{{ speciality.name|lower }}">
+                        <div class="speciality-icon">🏥</div>
+                        <h3>{{ speciality.name }}</h3>
+                        <a class="btn primary" href="{{ path('patient_select_doctor', { specialityId: speciality.id }) }}">Choose doctor →</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-back-dashboard {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: linear-gradient(135deg, #7c2d12 0%, #92400e 100%);
+    color: #fed7aa;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(124, 45, 18, 0.3);
+}
+
+.btn-back-dashboard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(124, 45, 18, 0.4);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+}
+
+.specialities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.speciality-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out backwards;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.speciality-card:nth-child(1) { animation-delay: 0.05s; }
+.speciality-card:nth-child(2) { animation-delay: 0.1s; }
+.speciality-card:nth-child(3) { animation-delay: 0.15s; }
+.speciality-card:nth-child(4) { animation-delay: 0.2s; }
+.speciality-card:nth-child(5) { animation-delay: 0.25s; }
+.speciality-card:nth-child(6) { animation-delay: 0.3s; }
+.speciality-card:nth-child(7) { animation-delay: 0.35s; }
+.speciality-card:nth-child(8) { animation-delay: 0.4s; }
+
+.speciality-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #a78bfa, #8b5cf6);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.speciality-card:hover::before {
+    transform: scaleX(1);
+}
+
+.speciality-card:hover {
+    transform: translateY(-4px);
+    border-color: #a78bfa;
+    box-shadow: 0 12px 28px rgba(167, 139, 250, 0.2);
+}
+
+.speciality-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.speciality-card h3 {
+    margin: 0 0 0.75rem 0;
+    color: #f1f5f9;
+    font-size: 0.95rem;
+    font-weight: 600;
+    min-height: 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.speciality-card .btn {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.speciality-card.hidden {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .specialities-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .specialities-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('specialitySearch');
+    const specialitiesList = document.getElementById('specialitiesList');
+    const noResults = document.getElementById('noResults');
+    const cards = specialitiesList ? specialitiesList.querySelectorAll('.speciality-card') : [];
+
+    // Initially show only first 8 specialties
+    let showingAll = false;
+    cards.forEach((card, index) => {
+        if (index >= 8) {
+            card.classList.add('hidden');
+        }
+    });
+
+    // Add "Show More" button if there are more than 8 specialties
+    if (cards.length > 8) {
+        const showMoreBtn = document.createElement('div');
+        showMoreBtn.style.cssText = 'text-align: center; margin-top: 1.5rem;';
+        showMoreBtn.innerHTML = '<button id="showMoreBtn" class="btn secondary" style="padding: 0.875rem 2rem;">Show All Specialties (' + cards.length + ')</button>';
+        specialitiesList.parentNode.appendChild(showMoreBtn);
+
+        document.getElementById('showMoreBtn').addEventListener('click', function() {
+            showingAll = !showingAll;
+            cards.forEach((card, index) => {
+                if (index >= 8) {
+                    if (showingAll) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                }
+            });
+            this.textContent = showingAll ? 'Show Less' : 'Show All Specialties (' + cards.length + ')';
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = (this.value || '').toLowerCase().trim();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const name = (card.dataset.name || '').toLowerCase();
+                const shouldShow = query === '' || name.includes(query);
+                
+                if (shouldShow) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Show/hide "no results" message
+            if (noResults) {
+                noResults.style.display = visibleCount === 0 && query !== '' ? 'block' : 'none';
+            }
+
+            // Hide "Show More" button when searching
+            const showMoreBtn = document.getElementById('showMoreBtn');
+            if (showMoreBtn) {
+                showMoreBtn.parentElement.style.display = query === '' ? 'block' : 'none';
+            }
+        });
+    }
+
+    // Add focus animation
+    searchInput.addEventListener('focus', function() {
+        this.style.transform = 'scale(1.01)';
+    });
+
+    searchInput.addEventListener('blur', function() {
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+{% endblock %}

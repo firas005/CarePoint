@@ -2,8 +2,11 @@
 
 namespace App\Controller;
 
+use App\Entity\Doctor;
+use App\Entity\Patient;
 use App\Entity\User;
-use App\Form\RegistrationFormType;
+use App\Repository\UserRepository;
+use App\Repository\SpecialityRepository;
 use App\Security\AppCustomAuthenticator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -15,33 +18,177 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class RegistrationController extends AbstractController
 {
-    #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private UserPasswordHasherInterface $passwordHasher,
+        private Security $security,
+        private UserRepository $userRepository,
+        private SpecialityRepository $specialityRepository
+    ) {
+    }
+
+    #[Route('/register', name: 'app_register', methods: ['GET', 'POST'])]
+    public function register(Request $request): Response
     {
-        $user = new User();
-        $form = $this->createForm(RegistrationFormType::class, $user);
-        $form->handleRequest($request);
+        if ($request->isMethod('POST')) {
+            $email = (string) $request->request->get('email');
+            $password = (string) $request->request->get('password');
+            $firstName = (string) $request->request->get('firstName');
+            $lastName = (string) $request->request->get('lastName');
+            $role = (string) $request->request->get('role');
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setFirstName($form->get('firstName')->getData());
-            $user->setLastName($form->get('lastName')->getData());
+            if (!$email || !$password || !$firstName || !$lastName || !in_array($role, ['patient', 'doctor'], true)) {
+                $this->addFlash('error', 'All fields and role selection are required.');
+
+                return $this->redirectToRoute('app_register');
+            }
+
+            if ($this->userRepository->findOneBy(['email' => $email])) {
+                $this->addFlash('error', 'This email is already registered.');
+
+                return $this->redirectToRoute('app_register');
+            }
+
+            $user = new User();
+            $user->setEmail($email);
+            $user->setFirstName($firstName);
+            $user->setLastName($lastName);
             $user->setCreatedAt(new \DateTimeImmutable());
+            $user->setRoles([$role === 'doctor' ? 'ROLE_DOCTOR' : 'ROLE_PATIENT']);
+            $user->setPassword($this->passwordHasher->hashPassword($user, $password));
 
-            // encode the plain password
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+            $this->entityManager->persist($user);
+            $this->entityManager->flush();
 
-            $entityManager->persist($user);
-            $entityManager->flush();
+            $session = $request->getSession();
+            $session->set('pending_registration_user_id', $user->getId());
+            $session->set('pending_registration_role', $role);
 
-            // do anything else you need here, like send an email
+            if ($role === 'doctor') {
+                return $this->redirectToRoute('app_register_complete_doctor');
+            }
 
-            return $security->login($user, AppCustomAuthenticator::class, 'main');
+            return $this->redirectToRoute('app_register_complete_patient');
         }
 
-        return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
+        return $this->render('registration/register.html.twig');
+    }
+
+    #[Route('/register/select-role', name: 'app_register_select_role', methods: ['GET'])]
+    public function selectRole(): Response
+    {
+        return $this->render('registration/select_role.html.twig');
+    }
+
+    #[Route('/register/complete/doctor', name: 'app_register_complete_doctor', methods: ['GET', 'POST'])]
+    public function completeDoctor(Request $request): Response
+    {
+        $session = $request->getSession();
+        $userId = $session->get('pending_registration_user_id');
+        $pendingRole = $session->get('pending_registration_role');
+
+        if (!$userId || $pendingRole !== 'doctor') {
+            $this->addFlash('error', 'Start from registration to complete your doctor profile.');
+
+            return $this->redirectToRoute('app_register');
+        }
+
+        $user = $this->userRepository->find($userId);
+        if (!$user) {
+            $this->addFlash('error', 'User not found, please register again.');
+
+            return $this->redirectToRoute('app_register');
+        }
+
+        if ($request->isMethod('POST')) {
+            $description = (string) $request->request->get('description');
+            $specialityIds = $request->request->all()['specialities'] ?? $request->request->get('specialities');
+
+            if (!is_array($specialityIds)) {
+                $specialityIds = $specialityIds !== null && $specialityIds !== '' ? [$specialityIds] : [];
+            }
+
+            $specialityIds = array_values(array_unique(array_map('intval', $specialityIds)));
+
+            $validSpecialities = [];
+            if ($specialityIds) {
+                $validSpecialities = $this->specialityRepository->findBy(['id' => $specialityIds]);
+            }
+
+            if (count($validSpecialities) === 0) {
+                $this->addFlash('error', 'Please select at least one valid speciality.');
+                return $this->redirectToRoute('app_register_complete_doctor');
+            }
+
+            $doctor = new Doctor();
+            $doctor->setUser($user);
+            $doctor->setDescription($description ?: null);
+
+            foreach ($validSpecialities as $speciality) {
+                $doctor->addSpeciality($speciality);
+            }
+
+            $this->entityManager->persist($doctor);
+            $this->entityManager->flush();
+
+            $session->remove('pending_registration_user_id');
+            $session->remove('pending_registration_role');
+
+            return $this->security->login($user, AppCustomAuthenticator::class, 'main');
+        }
+
+        $allSpecialities = $this->specialityRepository->findBy([], ['name' => 'ASC']);
+
+        return $this->render('registration/complete_profile.html.twig', [
+            'role' => 'doctor',
+            'allSpecialities' => $allSpecialities,
+        ]);
+    }
+
+    #[Route('/register/complete/patient', name: 'app_register_complete_patient', methods: ['GET', 'POST'])]
+    public function completePatient(Request $request): Response
+    {
+        $session = $request->getSession();
+        $userId = $session->get('pending_registration_user_id');
+        $pendingRole = $session->get('pending_registration_role');
+
+        if (!$userId || $pendingRole !== 'patient') {
+            $this->addFlash('error', 'Start from registration to complete your patient profile.');
+
+            return $this->redirectToRoute('app_register');
+        }
+
+        $user = $this->userRepository->find($userId);
+        if (!$user) {
+            $this->addFlash('error', 'User not found, please register again.');
+
+            return $this->redirectToRoute('app_register');
+        }
+
+        if ($request->isMethod('POST')) {
+            $age = $request->request->getInt('age');
+            $gender = (string) $request->request->get('gender');
+
+            $patient = new Patient();
+            $patient->setUser($user);
+            if ($age > 0) {
+                $patient->setAge($age);
+            }
+            if ($gender) {
+                $patient->setGender($gender);
+            }
+
+            $this->entityManager->persist($patient);
+            $this->entityManager->flush();
+
+            $session->remove('pending_registration_user_id');
+            $session->remove('pending_registration_role');
+
+            return $this->security->login($user, AppCustomAuthenticator::class, 'main');
+        }
+
+        return $this->render('registration/complete_profile.html.twig', [
+            'role' => 'patient',
         ]);
     }
 }

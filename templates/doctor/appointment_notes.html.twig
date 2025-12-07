@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Appointment Notes{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Appointment Notes</h1>
+        <p class="muted">Appointment ID: {{ appointmentId|default('') }}</p>
+
+        <form class="stack" method="post">
+            <label>Notes
+                <textarea name="notes" rows="6" placeholder="Add your clinical notes and observations..."></textarea>
+            </label>
+            <button type="submit" class="btn primary">Save notes</button>
+        </form>
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('doctor_appointments') }}">Back to appointments</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

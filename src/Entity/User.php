@@ -153,6 +153,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    /**
+     * Get full name (firstName lastName)
+     */
+    public function getName(): string
+    {
+        return trim($this->firstName . ' ' . $this->lastName);
+    }
+
     public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;

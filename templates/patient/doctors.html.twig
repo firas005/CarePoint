@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Find a Doctor{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Find a Doctor</h1>
+        <p class="muted">Browse doctors by speciality.</p>
+
+        <div style="margin-bottom:24px;">
+            <label>Filter by speciality
+                <select onchange="if(this.value) window.location.href='{{ path('patient_doctor_list') }}?speciality=' + this.value; else window.location.href='{{ path('patient_doctor_list') }}'">
+                    <option value="">All specialities</option>
+                    {% for speciality in specialities %}
+                        <option value="{{ speciality.id }}" {% if selectedSpeciality and selectedSpeciality.id == speciality.id %}selected{% endif %}>
+                            {{ speciality.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+        </div>
+
+        {% if doctors is empty %}
+            <p class="muted" style="text-align:center; padding:32px;">No doctors found.</p>
+        {% else %}
+            <div class="grid-2">
+                {% for doctor in doctors %}
+                    <div class="card" style="padding:16px;">
+                        <h3>Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</h3>
+                        
+                        <div class="muted" style="margin:8px 0;">
+                            {% for spec in doctor.specialities %}
+                                <span class="pill">{{ spec.name }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <p class="muted" style="margin:12px 0; font-size:14px;">
+                            {{ doctor.description|default('No description provided')|slice(0, 100) }}{% if doctor.description and doctor.description|length > 100 %}...{% endif %}
+                        </p>
+
+                        <div style="display:flex; gap:8px; margin-top:12px;">
+                            <a class="btn primary" href="{{ path('patient_doctor_view', { id: doctor.id }) }}" style="flex:1;">View Profile</a>
+                            <a class="btn primary" href="{{ path('patient_book_appointment') }}" style="flex:1;">Book Now</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn secondary" href="{{ path('patient_dashboard') }}">Back to dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Patient History{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+            <h1 style="margin:0;">Patient History</h1>
+            <a href="{{ path('doctor_patients') }}" style="padding:10px 20px; background:#38bdf8; color:white; text-decoration:none; border-radius:8px; font-weight:600; transition:all 0.3s ease;" 
+               onmouseover="this.style.background='#0284c7'" 
+               onmouseout="this.style.background='#38bdf8'">Back to Patients</a>
+        </div>
+
+        {% if patient %}
+            <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
+                <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 16px 0;">Patient Information</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Name</p>
+                        <p style="color:#f1f5f9; font-size:16px; font-weight:600; margin:0;">{{ patient.user.firstName }} {{ patient.user.lastName }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Email</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">{{ patient.user.email }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Age</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">{{ patient.age }} years</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Gender</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">{{ patient.gender|capitalize }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 16px 0;">Appointment History</h2>
+                
+                {% if appointments is empty %}
+                    <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:20px; text-align:center;">
+                        <p style="color:#94a3b8; margin:0;">No appointments found.</p>
+                    </div>
+                {% else %}
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        {% for appointment in appointments %}
+                            <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:16px;">
+                                <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px;">
+                                    <div>
+                                        <p style="color:#f1f5f9; font-size:14px; font-weight:600; margin:0 0 4px 0;">{{ appointment.timeSlot.startTime|date('D, M d, Y H:i') }}</p>
+                                        <p style="color:#94a3b8; font-size:13px; margin:0;">{{ appointment.service.name }}</p>
+                                    </div>
+                                    <span style="background:{% if appointment.status == 'completed' %}#10b981{% else %}#38bdf8{% endif %}; color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600;">
+                                        {{ appointment.status|capitalize }}
+                                    </span>
+                                </div>
+                                
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-top:12px; border-top:1px solid #334155;">
+                                    <div>
+                                        <p style="color:#94a3b8; font-size:11px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Service Cost</p>
+                                        <p style="color:#22c55e; font-size:14px; font-weight:600; margin:0;">\${{ appointment.service.price|number_format(2) }}</p>
+                                    </div>
+                                    <div>
+                                        <p style="color:#94a3b8; font-size:11px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Duration</p>
+                                        <p style="color:#cbd5e1; font-size:14px; margin:0;">30 minutes</p>
+                                    </div>
+                                </div>
+                                
+                                {% if appointment.service.description %}
+                                    <div style="margin-top:12px; padding-top:12px; border-top:1px solid #334155;">
+                                        <p style="color:#94a3b8; font-size:11px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Service Description</p>
+                                        <p style="color:#cbd5e1; font-size:13px; margin:0;">{{ appointment.service.description }}</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div style="background:#7c2d12; color:#fed7aa; padding:16px; border-radius:8px; text-align:center;">
+                <p style="margin:0;">Patient not found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

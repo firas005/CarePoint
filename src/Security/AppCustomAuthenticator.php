@@ -49,8 +49,20 @@ class AppCustomAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Default redirect after login/registration
-        return new RedirectResponse($this->urlGenerator->generate('app_patient_index'));
+        // Redirect to role-appropriate dashboard
+        $user = $token->getUser();
+        if ($user && method_exists($user, 'getRoles')) {
+            $roles = $user->getRoles();
+            if (in_array('ROLE_DOCTOR', $roles, true)) {
+                return new RedirectResponse($this->urlGenerator->generate('doctor_dashboard'));
+            }
+            if (in_array('ROLE_PATIENT', $roles, true)) {
+                return new RedirectResponse($this->urlGenerator->generate('patient_dashboard'));
+            }
+        }
+
+        // Fallback
+        return new RedirectResponse($this->urlGenerator->generate('app_login'));
     }
 
     protected function getLoginUrl(Request $request): string

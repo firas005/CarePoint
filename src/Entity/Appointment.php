@@ -32,6 +32,15 @@ class Appointment
     #[ORM\JoinColumn(nullable: false)]
     private ?Doctor $doctor = null;
 
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $cancellationReason = null;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $delayMinutes = null;
+
+    #[ORM\Column(type: 'string', length: 50, nullable: true)]
+    private ?string $delayReason = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -93,6 +102,42 @@ class Appointment
     public function setDoctor(?Doctor $doctor): static
     {
         $this->doctor = $doctor;
+
+        return $this;
+    }
+
+    public function getCancellationReason(): ?string
+    {
+        return $this->cancellationReason;
+    }
+
+    public function setCancellationReason(?string $cancellationReason): static
+    {
+        $this->cancellationReason = $cancellationReason;
+
+        return $this;
+    }
+
+    public function getDelayMinutes(): ?int
+    {
+        return $this->delayMinutes;
+    }
+
+    public function setDelayMinutes(?int $delayMinutes): static
+    {
+        $this->delayMinutes = $delayMinutes;
+
+        return $this;
+    }
+
+    public function getDelayReason(): ?string
+    {
+        return $this->delayReason;
+    }
+
+    public function setDelayReason(?string $delayReason): static
+    {
+        $this->delayReason = $delayReason;
 
         return $this;
     }

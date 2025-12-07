@@ -12,9 +12,16 @@ class SecurityController extends AbstractController
     #[Route(path: '/login', name: 'app_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
-        // if ($this->getUser()) {
-        //     return $this->redirectToRoute('target_path');
-        // }
+        $user = $this->getUser();
+        if ($user) {
+            // User already logged in, redirect to role-appropriate dashboard
+            if (in_array('ROLE_DOCTOR', $user->getRoles(), true)) {
+                return $this->redirectToRoute('doctor_dashboard');
+            }
+            if (in_array('ROLE_PATIENT', $user->getRoles(), true)) {
+                return $this->redirectToRoute('patient_dashboard');
+            }
+        }
 
         // get the login error if there is one
         $error = $authenticationUtils->getLastAuthenticationError();

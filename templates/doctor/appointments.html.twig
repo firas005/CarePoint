@@ -1,0 +1,595 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div>
+                <h1>📅 My Appointments</h1>
+                <p class="muted">Manage your patient appointments.</p>
+            </div>
+            <a href="{{ path('doctor_dashboard') }}" class="btn secondary">← Back to Dashboard</a>
+        </div>
+
+        {% if filter is defined and filter != 'all' %}
+            <div style="background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: white; font-weight: 600;">
+                    Showing: 
+                    {% if filter == 'upcoming' %}🕐 Upcoming Appointments
+                    {% elseif filter == 'completed' %}✅ Completed Appointments
+                    {% elseif filter == 'cancelled' %}❌ Cancelled Appointments
+                    {% elseif filter == 'month' %}📅 This Month's Appointments
+                    {% endif %}
+                </span>
+                <a href="{{ path('doctor_appointments') }}" style="color: white; text-decoration: underline;">Clear Filter</a>
+            </div>
+        {% endif %}
+
+        {% set now = 'now'|date() %}
+        {% set upcoming = appointments|filter(a => a.timeSlot.startTime > now and a.status != 'completed' and a.status != 'cancelled') %}
+        {% set completed = appointments|filter(a => a.status == 'completed' or a.timeSlot.startTime <= now) %}
+
+        {% if filter is defined and filter != 'all' %}
+            {# When filter is active, show all filtered appointments in one list #}
+            <h3>
+                {% if filter == 'upcoming' %}Upcoming Appointments
+                {% elseif filter == 'completed' %}Completed Appointments
+                {% elseif filter == 'cancelled' %}Cancelled Appointments
+                {% elseif filter == 'month' %}This Month's Appointments
+                {% else %}All Appointments
+                {% endif %}
+            </h3>
+            {% if appointments is empty %}
+                <p class="muted">No appointments found for this filter.</p>
+            {% else %}
+                <div class="appointment-list">
+                    {% for appointment in appointments %}
+                        <div class="appointment-card">
+                            <div class="appointment-header">
+                                <strong>{{ appointment.patient.user.firstName }} {{ appointment.patient.user.lastName }}</strong>
+                                <span class="status-pill status-{{ appointment.status }}">{{ appointment.status|capitalize }}</span>
+                            </div>
+                            <div class="appointment-details">
+                                <div class="detail-row">
+                                    <span class="label">🕐 Date & Time:</span>
+                                    <span>{{ appointment.timeSlot.startTime|date('M d, Y H:i') }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">💊 Service:</span>
+                                    <span>{{ appointment.service.name }}</span>
+                                </div>
+                                {% if appointment.cancellationReason %}
+                                    <div class="detail-row">
+                                        <span class="label">❌ Cancellation Reason:</span>
+                                        <span>{{ appointment.cancellationReason }}</span>
+                                    </div>
+                                {% endif %}
+                                {% if appointment.delayMinutes %}
+                                    <div class="detail-row">
+                                        <span class="label">⏰ Delay:</span>
+                                        <span>{{ appointment.delayMinutes }} minutes - {{ appointment.delayReason }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="appointment-actions">
+                                <a href="{{ path('doctor_appointment_notes', {id: appointment.id}) }}" class="btn small">View Notes</a>
+                                {% if appointment.status == 'pending' %}
+                                    <form method="post" action="{{ path('doctor_appointment_approve', {id: appointment.id}) }}" style="display: inline; margin: 0;">
+                                        <button type="submit" class="btn small" style="background: #059669; color: white; border: none; cursor: pointer;">✓ Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ path('doctor_appointment_reject', {id: appointment.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Reject this appointment request?');">
+                                        <button type="submit" class="btn small" style="background: #dc2626; color: white; border: none; cursor: pointer;">✕ Reject</button>
+                                    </form>
+                                {% elseif appointment.status != 'completed' and appointment.status != 'cancelled' and appointment.status != 'rejected' %}
+                                    <button type="button" class="btn small primary" onclick="openMarkCompleteModal({{ appointment.id }})">Mark Complete</button>
+                                    <button type="button" class="btn small warning" onclick="openCancelModal({{ appointment.id }})">Cancel</button>
+                                    <button type="button" class="btn small info" onclick="openDelayModal({{ appointment.id }})">Running Late</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% else %}
+            {# Default view: show upcoming and completed sections #}
+            <h3>Upcoming Appointments</h3>
+            {% if upcoming is empty %}
+                <p class="muted">No upcoming appointments yet.</p>
+            {% else %}
+                <div class="appointment-list">
+                    {% for appointment in upcoming %}
+                        <div class="appointment-card">
+                            <div class="appointment-header">
+                                <strong>{{ appointment.patient.user.firstName }} {{ appointment.patient.user.lastName }}</strong>
+                                <span class="status-pill status-{{ appointment.status }}">{{ appointment.status|capitalize }}</span>
+                            </div>
+                            <div class="appointment-details">
+                                <div class="detail-row">
+                                    <span class="label">🕐 Date & Time:</span>
+                                    <span>{{ appointment.timeSlot.startTime|date('M d, Y H:i') }}</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="label">💊 Service:</span>
+                                    <span>{{ appointment.service.name }}</span>
+                                </div>
+                            </div>
+                            <div class="appointment-actions">
+                                <a href="{{ path('doctor_appointment_notes', {id: appointment.id}) }}" class="btn small">View Notes</a>
+                                {% if appointment.status == 'pending' %}
+                                    <form method="post" action="{{ path('doctor_appointment_approve', {id: appointment.id}) }}" style="display: inline; margin: 0;">
+                                        <button type="submit" class="btn small" style="background: #059669; color: white; border: none; cursor: pointer;">✓ Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ path('doctor_appointment_reject', {id: appointment.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Reject this appointment request?');">
+                                        <button type="submit" class="btn small" style="background: #dc2626; color: white; border: none; cursor: pointer;">✕ Reject</button>
+                                    </form>
+                                {% elseif appointment.status != 'completed' and appointment.status != 'cancelled' and appointment.status != 'delayed' and appointment.status != 'rejected' %}
+                                    <button type="button" class="btn small primary" onclick="openMarkCompleteModal({{ appointment.id }})">Mark Complete</button>
+                                    <button type="button" class="btn small warning" onclick="openCancelModal({{ appointment.id }})">Cancel</button>
+                                    <button type="button" class="btn small info" onclick="openDelayModal({{ appointment.id }})">Running Late</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+        <h3>Completed Appointments</h3>
+        {% if completed is empty %}
+            <p class="muted">No completed appointments yet.</p>
+        {% else %}
+            <div class="appointment-list">
+                {% for appointment in completed %}
+                    <div class="appointment-card">
+                        <div class="appointment-header">
+                            <strong>{{ appointment.patient.user.firstName }} {{ appointment.patient.user.lastName }}</strong>
+                            <span class="status-pill status-{{ appointment.status }}">{{ appointment.status|capitalize }}</span>
+                        </div>
+                        <div class="appointment-details">
+                            <div class="detail-row">
+                                <span class="label">🕐 Date & Time:</span>
+                                <span>{{ appointment.timeSlot.startTime|date('M d, Y H:i') }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">💊 Service:</span>
+                                <span>{{ appointment.service.name }}</span>
+                            </div>
+                            {% if appointment.status == 'cancelled' and appointment.cancellationReason %}
+                                <div class="detail-row">
+                                    <span class="label">📝 Cancellation Reason:</span>
+                                    <span>{{ appointment.cancellationReason }}</span>
+                                </div>
+                            {% endif %}
+                            {% if appointment.status == 'delayed' and appointment.delayMinutes %}
+                                <div class="detail-row">
+                                    <span class="label">⏱️ Delay:</span>
+                                    <span>{{ appointment.delayMinutes }} minutes ({{ appointment.delayReason }})</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="appointment-actions">
+                            <a href="{{ path('doctor_appointment_notes', {id: appointment.id}) }}" class="btn small">View Notes</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endif %}
+
+        {% if filter is not defined or filter == 'all' %}
+        <div class="section">
+            <a class="btn secondary" href="{{ path('doctor_dashboard') }}">Back to dashboard</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.appointment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.appointment-card {
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    transition: all 0.3s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(56, 189, 248, 0.1);
+    border-color: #38bdf8;
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #334155;
+}
+
+.appointment-header strong {
+    font-size: 1.125rem;
+    color: #f1f5f9;
+}
+
+.status-pill {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-scheduled { background: #164e63; color: #cffafe; }
+.status-completed { background: #166534; color: #dcfce7; }
+.status-cancelled { background: #7c2d12; color: #fed7aa; }
+.status-rescheduled { background: #5b21b6; color: #e9d5ff; }
+.status-delayed { background: #1e40af; color: #bfdbfe; }
+
+.appointment-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-row .label {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.detail-row span:last-child {
+    color: #e2e8f0;
+}
+
+.appointment-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+}
+
+.btn.small {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    background: #334155;
+    color: #e2e8f0;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn.small:hover {
+    background: #475569;
+}
+
+.btn.small.primary {
+    background: #38bdf8;
+    color: #0f172a;
+}
+
+.btn.small.primary:hover {
+    background: #0ea5e9;
+}
+
+.btn.small.warning {
+    background: #ea580c;
+    color: #fff;
+}
+
+.btn.small.warning:hover {
+    background: #c2410c;
+}
+
+.btn.small.info {
+    background: #0ea5e9;
+    color: #0f172a;
+}
+
+.btn.small.info:hover {
+    background: #0284c7;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal.show {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #334155;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #f1f5f9;
+    font-size: 1.5rem;
+}
+
+.modal-body {
+    margin-bottom: 1.5rem;
+}
+
+.modal-body label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.modal-body input,
+.modal-body textarea,
+.modal-body select {
+    padding: 0.75rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.375rem;
+    color: #f1f5f9;
+    font-family: inherit;
+}
+
+.modal-body textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+}
+
+.modal-footer button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.375rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.modal-footer .btn-cancel {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.modal-footer .btn-cancel:hover {
+    background: #475569;
+}
+
+.modal-footer .btn-confirm {
+    background: #38bdf8;
+    color: #0f172a;
+}
+
+.modal-footer .btn-confirm:hover {
+    background: #0ea5e9;
+}
+</style>
+
+<!-- Modal: Mark Complete -->
+<div id="markCompleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Mark Appointment Complete</h2>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to mark this appointment as completed?</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeAllModals()">Cancel</button>
+            <button type="button" class="btn-confirm" onclick="submitMarkComplete()">Mark Complete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Cancel Appointment -->
+<div id="cancelModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cancel Appointment</h2>
+        </div>
+        <div class="modal-body">
+            <label>
+                Reason for cancellation
+                <select id="cancelReason">
+                    <option value="">Select a reason...</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Surgery">Surgery</option>
+                    <option value="Personal matter">Personal Matter</option>
+                    <option value="System maintenance">System Maintenance</option>
+                    <option value="Other">Other (specify below)</option>
+                </select>
+            </label>
+            <label>
+                Additional details
+                <textarea id="cancelDetails" placeholder="Provide any additional details..."></textarea>
+            </label>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeAllModals()">Keep Appointment</button>
+            <button type="button" class="btn-confirm" style="background:#ea580c;" onclick="submitCancel()">Cancel Appointment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Mark Running Late -->
+<div id="delayModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Running Late</h2>
+        </div>
+        <div class="modal-body">
+            <label>
+                How many minutes late?
+                <input type="number" id="delayMinutes" value="15" min="5" max="120" step="5">
+            </label>
+            <label>
+                Reason
+                <select id="delayReason">
+                    <option value="Traffic">Traffic</option>
+                    <option value="Previous appointment running over">Previous appointment running over</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Other">Other</option>
+                </select>
+            </label>
+            <label>
+                Additional notes
+                <textarea id="delayNotes" placeholder="Any additional info for the patient..."></textarea>
+            </label>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeAllModals()">Cancel</button>
+            <button type="button" class="btn-confirm" style="background:#0ea5e9;" onclick="submitDelay()">Notify Patient</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentAppointmentId = null;
+
+function openMarkCompleteModal(appointmentId) {
+    currentAppointmentId = appointmentId;
+    document.getElementById('markCompleteModal').classList.add('show');
+}
+
+function openCancelModal(appointmentId) {
+    currentAppointmentId = appointmentId;
+    document.getElementById('cancelModal').classList.add('show');
+}
+
+function openDelayModal(appointmentId) {
+    currentAppointmentId = appointmentId;
+    document.getElementById('delayModal').classList.add('show');
+}
+
+function closeAllModals() {
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.remove('show');
+    });
+    currentAppointmentId = null;
+}
+
+function submitMarkComplete() {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/doctor/appointments/${currentAppointmentId}/complete`;
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function submitCancel() {
+    const reason = document.getElementById('cancelReason').value;
+    const details = document.getElementById('cancelDetails').value;
+    const fullReason = reason + (details ? ' - ' + details : '');
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/doctor/appointments/${currentAppointmentId}/cancel`;
+    
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'hidden';
+    reasonInput.name = 'cancellationReason';
+    reasonInput.value = fullReason;
+    form.appendChild(reasonInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function submitDelay() {
+    const minutes = document.getElementById('delayMinutes').value;
+    const reason = document.getElementById('delayReason').value;
+    const notes = document.getElementById('delayNotes').value;
+    const fullReason = reason + (notes ? ' - ' + notes : '');
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/doctor/appointments/${currentAppointmentId}/delay`;
+    
+    const minutesInput = document.createElement('input');
+    minutesInput.type = 'hidden';
+    minutesInput.name = 'delayMinutes';
+    minutesInput.value = minutes;
+    form.appendChild(minutesInput);
+    
+    const reasonInput = document.createElement('input');
+    reasonInput.type = 'hidden';
+    reasonInput.name = 'delayReason';
+    reasonInput.value = fullReason;
+    form.appendChild(reasonInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+
+// Close modals when clicking outside
+document.querySelectorAll('.modal').forEach(modal => {
+    modal.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAllModals();
+        }
+    });
+});
+
+// Close modals on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAllModals();
+    }
+});
+</script>
+{% endblock %}

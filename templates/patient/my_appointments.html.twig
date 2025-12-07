@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>My Appointments</h1>
+        <p class="muted">Your booked and past appointments.</p>
+
+        {% if appointments is empty %}
+            <p class="muted" style="text-align:center; padding:32px;">No appointments yet. <a href="{{ path('patient_book_appointment') }}">Book your first appointment</a></p>
+        {% else %}
+            <div class="stack">
+                {% for appointment in appointments %}
+                    <div class="card" style="padding:12px; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center;">
+                        <div>
+                            <h4 style="margin:0 0 8px;">Dr. {{ appointment.doctor.user.firstName }} {{ appointment.doctor.user.lastName }}</h4>
+                            <div class="muted">{{ appointment.timeSlot.startTime|date('D, M j, Y \\a\\t H:i') }}</div>
+                            <div class="muted">{{ appointment.service.name }} - ${{ appointment.service.price|number_format(2) }}</div>
+                            <div style="margin-top:8px;">
+                                <span class="pill" style="background:{% if appointment.status == 'scheduled' %}#1e40af{% elseif appointment.status == 'completed' %}#065f46{% else %}#7c2d12{% endif %}">
+                                    {{ appointment.status|upper }}
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            <a class="btn primary" href="{{ path('patient_appointment_view', { id: appointment.id }) }}" style="white-space:nowrap;">View</a>
+                            {% if appointment.status == 'scheduled' %}
+                                <form method="post" action="{{ path('patient_appointment_cancel', { id: appointment.id }) }}" style="margin:0;">
+                                    <button class="btn secondary" style="width:100%; cursor:pointer;">Cancel</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <a class="btn primary" href="{{ path('patient_book_appointment') }}">Book new appointment</a>
+            <a class="btn secondary" href="{{ path('patient_dashboard') }}">Back to dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

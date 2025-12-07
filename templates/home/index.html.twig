@@ -1,0 +1,269 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CarePoint - Medical Appointment System{% endblock %}
+
+{% block body %}
+<div class="home-hero">
+    <div class="hero-content">
+        <h1>🏥 Welcome to CarePoint</h1>
+        <p class="subtitle">Book your medical appointments online</p>
+        
+        <div class="cta-buttons">
+            {% if app.user %}
+                {% if 'ROLE_DOCTOR' in app.user.roles %}
+                    <a href="{{ path('doctor_dashboard') }}" class="btn primary large">Go to Dashboard</a>
+                {% else %}
+                    <a href="{{ path('patient_dashboard') }}" class="btn primary large">Go to Dashboard</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}" class="btn secondary large">Logout</a>
+            {% else %}
+                <a href="{{ path('app_register') }}" class="btn primary large">Get Started</a>
+                <a href="{{ path('app_login') }}" class="btn secondary large">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="page">
+        <h2>Why Choose CarePoint?</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Easy Scheduling</h3>
+                <p>Book appointments with just a few clicks. Choose your preferred date, time, and doctor.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">👨‍⚕️</div>
+                <h3>Qualified Doctors</h3>
+                <p>Access a network of experienced medical professionals across multiple specialties.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⏰</div>
+                <h3>Time Saving</h3>
+                <p>No more waiting in queues. Check availability and book your slot in advance.</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Private</h3>
+                <p>Your health information is protected with industry-standard security measures.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="how-it-works">
+    <div class="page">
+        <h2>How It Works</h2>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Register</h3>
+                <p>Create your account as a patient or doctor</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Browse</h3>
+                <p>Explore available doctors and services</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Book</h3>
+                <p>Select your preferred date and time</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Confirm</h3>
+                <p>Get instant confirmation of your appointment</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.home-hero {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 80px 20px;
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.hero-content h1 {
+    font-size: 3rem;
+    color: #f1f5f9;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.subtitle {
+    font-size: 1.5rem;
+    color: #cbd5e1;
+    margin-bottom: 2rem;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn.large {
+    padding: 12px 32px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.btn.primary {
+    background: #38bdf8;
+    color: #0f172a;
+    border: 2px solid #38bdf8;
+}
+
+.btn.primary:hover {
+    background: #0ea5e9;
+    border-color: #0ea5e9;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(56, 189, 248, 0.3);
+}
+
+.btn.secondary {
+    background: transparent;
+    color: #38bdf8;
+    border: 2px solid #38bdf8;
+}
+
+.btn.secondary:hover {
+    background: #38bdf8;
+    color: #0f172a;
+    transform: translateY(-2px);
+}
+
+.features-section {
+    padding: 60px 20px;
+    background: #0f172a;
+}
+
+.features-section h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    color: #f1f5f9;
+    margin-bottom: 3rem;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.feature-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    padding: 2rem;
+    border-radius: 0.75rem;
+    border: 1px solid #334155;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    border-color: #38bdf8;
+    box-shadow: 0 12px 24px rgba(56, 189, 248, 0.15);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    color: #f1f5f9;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+}
+
+.feature-card p {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+.how-it-works {
+    padding: 60px 20px;
+    background: #1e293b;
+}
+
+.how-it-works h2 {
+    text-align: center;
+    font-size: 2.5rem;
+    color: #f1f5f9;
+    margin-bottom: 3rem;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.step {
+    text-align: center;
+    position: relative;
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    background: #38bdf8;
+    color: #0f172a;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.step h3 {
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+    font-size: 1.125rem;
+}
+
+.step p {
+    color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .subtitle {
+        font-size: 1.125rem;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .features-section h2,
+    .how-it-works h2 {
+        font-size: 1.75rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Doctor Profile{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <h1>Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</h1>
+        <p class="muted">Profile & availability.</p>
+
+        <div style="background:#0f172a; padding:16px; border-radius:8px; margin:16px 0;">
+            <h3>About</h3>
+            <p>{{ doctor.description|default('No description provided') }}</p>
+
+            <h3 style="margin-top:16px;">Specialities</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                {% for speciality in doctor.specialities %}
+                    <span class="pill">{{ speciality.name }}</span>
+                {% endfor %}
+                {% if doctor.specialities is empty %}
+                    <p class="muted">No specialities listed.</p>
+                {% endif %}
+            </div>
+
+            <h3 style="margin-top:16px;">Services Offered</h3>
+            <p class="muted">Contact for available services.</p>
+        </div>
+
+        <div class="section">
+            <a class="btn primary" href="{{ path('patient_book_appointment') }}">Book appointment</a>
+            <a class="btn secondary" href="{{ path('patient_doctor_list') }}">Back to doctors</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

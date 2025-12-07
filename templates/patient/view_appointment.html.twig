@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}View Appointment{% endblock %}
+
+{% block body %}
+<div class="page">
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+            <h1 style="margin:0;">Appointment Details</h1>
+            <span style="background:#38bdf8; color:white; padding:6px 12px; border-radius:6px; font-size:14px; font-weight:600;">
+                {{ appointment.status|upper }}
+            </span>
+        </div>
+
+        {% if appointment %}
+            <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Appointment ID</p>
+                        <p style="color:#f1f5f9; font-size:16px; font-weight:600; margin:0;">{{ appointment.id }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Status</p>
+                        <p style="color:#f1f5f9; font-size:16px; font-weight:600; margin:0;">{{ appointment.status|capitalize }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
+                <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 16px 0;">Doctor Information</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Doctor Name</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">
+                            Dr. {{ appointment.doctor.user.firstName }} {{ appointment.doctor.user.lastName }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Speciality</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">
+                            {% if appointment.doctor.specialities.count > 0 %}
+                                {{ appointment.doctor.specialities[0].name }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
+                <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 16px 0;">Appointment Details</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Date & Time</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">
+                            {{ appointment.timeSlot.startTime|date('D, M d, Y H:i') }}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Duration</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">30 minutes</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Service</p>
+                        <p style="color:#f1f5f9; font-size:16px; margin:0;">{{ appointment.service.name }}</p>
+                    </div>
+                    <div>
+                        <p style="color:#94a3b8; font-size:12px; font-weight:600; margin:0 0 4px 0; text-transform:uppercase;">Price</p>
+                        <p style="color:#22c55e; font-size:16px; font-weight:600; margin:0;">
+                            ${{ appointment.service.price|number_format(2) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {% if appointment.service.description %}
+                <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
+                    <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 12px 0;">Service Description</h2>
+                    <p style="color:#cbd5e1; font-size:14px; margin:0;">{{ appointment.service.description }}</p>
+                </div>
+            {% endif %}
+
+            <div style="display:flex; gap:12px;">
+                <a href="{{ path('patient_my_appointments') }}" style="padding:12px 24px; background:#38bdf8; color:white; text-decoration:none; border-radius:8px; font-weight:600; transition:all 0.3s ease;" 
+                   onmouseover="this.style.background='#0284c7'" 
+                   onmouseout="this.style.background='#38bdf8'">Back to My Appointments</a>
+                {% if appointment.status == 'scheduled' %}
+                    <form method="post" action="{{ path('patient_appointment_cancel', {'id': appointment.id}) }}" style="display:inline; margin:0;">
+                        <button type="submit" style="padding:12px 24px; background:#ef4444; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition:all 0.3s ease;"
+                                onmouseover="this.style.background='#dc2626'"
+                                onmouseout="this.style.background='#ef4444'"
+                                onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel Appointment</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% else %}
+            <div style="background:#7c2d12; color:#fed7aa; padding:16px; border-radius:8px; text-align:center;">
+                <p style="margin:0;">Appointment not found.</p>
+            </div>
+            <div style="margin-top:20px;">
+                <a class="btn secondary" href="{{ path('patient_my_appointments') }}">Back to my appointments</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
