@@ -109,7 +109,7 @@
                 <a href="{{ path('patient_my_appointments') }}" style="padding:12px 24px; background:#38bdf8; color:white; text-decoration:none; border-radius:8px; font-weight:600; transition:all 0.3s ease;" 
                    onmouseover="this.style.background='#0284c7'" 
                    onmouseout="this.style.background='#38bdf8'">Back to My Appointments</a>
-                {% if appointment.status == 'scheduled' %}
+                {% if appointment.status not in ['completed', 'cancelled', 'rejected'] %}
                     <form method="post" action="{{ path('patient_appointment_cancel', {'id': appointment.id}) }}" style="display:inline; margin:0;">
                         <button type="submit" style="padding:12px 24px; background:#ef4444; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition:all 0.3s ease;"
                                 onmouseover="this.style.background='#dc2626'"

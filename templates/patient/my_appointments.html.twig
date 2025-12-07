@@ -32,7 +32,7 @@
                         </div>
                         <div style="display:flex; flex-direction:column; gap:6px;">
                             <a class="btn primary" href="{{ path('patient_appointment_view', { id: appointment.id }) }}" style="white-space:nowrap;">View</a>
-                            {% if appointment.status == 'scheduled' %}
+                            {% if appointment.status not in ['completed', 'cancelled', 'rejected'] %}
                                 <form method="post" action="{{ path('patient_appointment_cancel', { id: appointment.id }) }}" style="margin:0;">
                                     <button class="btn secondary" style="width:100%; cursor:pointer;">Cancel</button>
                                 </form>

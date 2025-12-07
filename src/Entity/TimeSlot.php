@@ -91,9 +91,14 @@ class TimeSlot
         return $this->appointment;
     }
 
-    public function setAppointment(Appointment $appointment): static
+    public function setAppointment(?Appointment $appointment): static
     {
-        // set the owning side of the relation if necessary
+        // allow unsetting appointment when cancelling
+        if ($appointment === null) {
+            $this->appointment = null;
+            return $this;
+        }
+
         if ($appointment->getTimeSlot() !== $this) {
             $appointment->setTimeSlot($this);
         }

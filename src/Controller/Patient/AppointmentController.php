@@ -232,7 +232,37 @@ class AppointmentController extends AbstractController
     #[Route('/appointments/{id}/cancel', name: 'patient_appointment_cancel', requirements: ['id' => '\\d+'], methods: ['POST'])]
     public function cancel(int $id): Response
     {
-        $this->addFlash('info', "Appointment {$id} cancellation placeholder.");
+        $user = $this->getUser();
+        if (!$user instanceof User || !$user->getPatient()) {
+            $this->addFlash('error', 'You need a patient account to cancel appointments.');
+            return $this->redirectToRoute('patient_my_appointments');
+        }
+
+        $appointment = $this->appointmentRepository->find($id);
+        if (!$appointment || $appointment->getPatient() !== $user->getPatient()) {
+            $this->addFlash('error', 'Appointment not found.');
+            return $this->redirectToRoute('patient_my_appointments');
+        }
+
+        // Block cancellation for final states
+        if (in_array($appointment->getStatus(), ['completed', 'cancelled', 'rejected'], true)) {
+            $this->addFlash('error', 'This appointment cannot be cancelled.');
+            return $this->redirectToRoute('patient_my_appointments');
+        }
+
+        $appointment->setStatus('cancelled');
+        $appointment->setCancellationReason('Cancelled by patient');
+
+        // release slot
+        $slot = $appointment->getTimeSlot();
+        if ($slot) {
+            $slot->setIsBooked(false);
+            $slot->setAppointment(null);
+        }
+
+        $this->entityManager->flush();
+
+        $this->addFlash('success', 'Appointment cancelled.');
 
         return $this->redirectToRoute('patient_my_appointments');
     }
