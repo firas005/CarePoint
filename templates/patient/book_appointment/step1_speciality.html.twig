@@ -17,7 +17,7 @@
             <p class="muted">No specialities available yet.</p>
         {% else %}
             <div style="margin-bottom:1.5rem; animation: slideDown 0.5s ease-out 0.1s backwards;">
-                <input type="text" id="specialitySearch" placeholder="🔍 Search specialities (e.g. Cardiology, Surgery)..." style="width:100%; padding:0.875rem 1rem; transition: all 0.3s ease;">
+                <input type="text" id="specialitySearch" placeholder="🔍 Search specialities (e.g. Cardiology, Surgery)..." class="speciality-search">
             </div>
 
             <div id="noResults" class="text-center hidden" style="padding: 2rem;">
@@ -35,6 +35,10 @@
             </div>
             
             <div id="showMoreContainer"></div>
+
+            <div style="margin-top: 1.5rem; text-align: center;">
+                <a href="{{ path('patient_dashboard') }}" class="btn-back-dashboard">← Back to Dashboard</a>
+            </div>
         {% endif %}
     </div>
 </div>
@@ -57,6 +61,11 @@
     position: relative;
     overflow: hidden;
     animation: slideUp 0.5s ease-out backwards;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 150px;
 }
 
 .speciality-card:nth-child(1) { animation-delay: 0.05s; }
@@ -98,6 +107,11 @@
 .speciality-card h3 {
     margin: 0 0 0.75rem 0;
     color: #f1f5f9;
+    font-size: 1rem;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    hyphens: auto;
+    max-width: 100%;
     font-size: 0.95rem;
     font-weight: 600;
     min-height: 2.25rem;
@@ -108,7 +122,24 @@
 
 .speciality-card .btn {
     width: 100%;
+    max-width: 200px;
     margin-top: 0.5rem;
+    font-size: 0.875rem;
+    padding: 0.625rem 1rem;
+    white-space: nowrap;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.speciality-search {
+    width: min(100%, 520px);
+    display: block;
+    margin: 0 auto;
+    padding: 0.875rem 1rem;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 @media (max-width: 640px) {
