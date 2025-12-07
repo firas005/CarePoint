@@ -4,6 +4,9 @@ framework:
         paths:
             - assets/
         missing_import_mode: strict
+        # Disable CSS preloading in dev for faster load
+        excluded_patterns:
+            - '*/preload.css'
 
 when@prod:
     framework:

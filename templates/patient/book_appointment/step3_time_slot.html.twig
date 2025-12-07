@@ -21,9 +21,9 @@
                 {% set day = slot.startTime|date('Y-m-d') %}
                 {% set dayKeys = dayKeys|merge({ (day): day }) %}
             {% endfor %}
-            <div class="card" style="position:sticky; top:0; z-index:5; background:#0b1221; margin-bottom:12px;">
+            <div class="card" style="position:sticky; top:0; z-index:5; background:var(--color-bg-secondary); margin-bottom:12px;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <strong style="color:#cbd5e1;">Filter by day:</strong>
+                    <strong style="color:var(--color-text-light);">Filter by day:</strong>
                     <button type="button" class="btn secondary filter-btn" data-day="all">All</button>
                     {% for day in dayKeys|keys %}
                         <button type="button" class="btn secondary filter-btn" data-day="{{ day }}">{{ day|date('D, M j') }}</button>
@@ -41,10 +41,10 @@
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             {% if slot.isBooked %}
-                                <span class="pill" style="background:#334155; color:#cbd5e1;">Booked</span>
-                                <button class="btn secondary" disabled style="opacity:0.6; cursor:not-allowed;">Unavailable</button>
+                                <span class="pill" style="background:var(--color-border); color:var(--color-text-light);">Booked</span>
+                                <button class="btn secondary" disabled>Unavailable</button>
                             {% else %}
-                                <span class="pill" style="background:#0f172a; color:#22c55e; border:1px solid #22c55e;">Available</span>
+                                <span class="pill" style="background:var(--color-bg-primary); color:var(--color-accent-green); border:1px solid var(--color-accent-green);">Available</span>
                                 <a class="btn primary" href="{{ path('patient_select_service', { doctorId: doctor.id, slotId: slot.id }) }}">Select</a>
                             {% endif %}
                         </div>
@@ -60,9 +60,10 @@
 </div>
 
 <style>
+/* Page-specific filter button styles */
 .filter-btn.active {
-    background: #a78bfa !important;
-    color: #0f172a !important;
+    background: var(--color-accent-purple) !important;
+    color: var(--color-bg-primary) !important;
     font-weight: 700;
 }
 </style>
@@ -89,15 +90,12 @@
                 e.stopPropagation();
                 const day = this.getAttribute('data-day');
                 
-                // Remove active from all buttons
                 buttons.forEach(function(b) {
                     b.classList.remove('active');
                 });
                 
-                // Add active to clicked button
                 this.classList.add('active');
                 
-                // Filter cards
                 let firstVisible = null;
                 cards.forEach(function(card) {
                     const cardDay = card.getAttribute('data-day');
@@ -109,7 +107,6 @@
                     }
                 });
                 
-                // Scroll to first visible slot
                 if (firstVisible && day !== 'all') {
                     setTimeout(function() {
                         firstVisible.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -118,7 +115,6 @@
             });
         });
         
-        // Set "All" as active by default
         const allBtn = document.querySelector('.filter-btn[data-day="all"]');
         if (allBtn) {
             allBtn.classList.add('active');

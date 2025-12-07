@@ -7,8 +7,8 @@
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; animation: slideDown 0.5s ease-out;">
             <div>
-                <h1 style="margin: 0 0 0.5rem 0; background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 2rem;">Pick a speciality</h1>
-                <p class="muted" style="margin: 0; color: #94a3b8;">Start by choosing the speciality you need.</p>
+                <h1 class="gradient-text" style="margin: 0 0 0.5rem 0; font-size: 2rem;">Pick a speciality</h1>
+                <p class="muted" style="margin: 0;">Start by choosing the speciality you need.</p>
             </div>
             <a href="{{ path('patient_dashboard') }}" class="btn-back-dashboard">← Back to Dashboard</a>
         </div>
@@ -17,11 +17,11 @@
             <p class="muted">No specialities available yet.</p>
         {% else %}
             <div style="margin-bottom:1.5rem; animation: slideDown 0.5s ease-out 0.1s backwards;">
-                <input type="text" id="specialitySearch" placeholder="🔍 Search specialities (e.g. Cardiology, Surgery)..." class="search-input" style="width:100%; padding:0.875rem 1rem; background:#1e293b; border:2px solid #334155; border-radius:0.5rem; color:#f1f5f9; font-size:1rem; transition: all 0.3s ease;">
+                <input type="text" id="specialitySearch" placeholder="🔍 Search specialities (e.g. Cardiology, Surgery)..." style="width:100%; padding:0.875rem 1rem; transition: all 0.3s ease;">
             </div>
 
-            <div id="noResults" style="display: none; text-align: center; padding: 2rem; color: #94a3b8;">
-                <p style="font-size: 1.125rem; margin: 0;">No specialities found matching your search.</p>
+            <div id="noResults" class="text-center hidden" style="padding: 2rem;">
+                <p class="muted" style="font-size: 1.125rem; margin: 0;">No specialities found matching your search.</p>
             </div>
 
             <div id="specialitiesList" class="specialities-grid">
@@ -40,55 +40,7 @@
 </div>
 
 <style>
-@keyframes slideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.btn-back-dashboard {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem;
-    background: linear-gradient(135deg, #7c2d12 0%, #92400e 100%);
-    color: #fed7aa;
-    border: none;
-    border-radius: 0.5rem;
-    cursor: pointer;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(124, 45, 18, 0.3);
-}
-
-.btn-back-dashboard:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(124, 45, 18, 0.4);
-}
-
-.search-input:focus {
-    outline: none;
-    border-color: #a78bfa;
-    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
-}
-
+/* Page-specific styles */
 .specialities-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -105,17 +57,6 @@
     position: relative;
     overflow: hidden;
     animation: slideUp 0.5s ease-out backwards;
-}
-
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 .speciality-card:nth-child(1) { animation-delay: 0.05s; }
@@ -168,16 +109,6 @@
 .speciality-card .btn {
     width: 100%;
     margin-top: 0.5rem;
-}
-
-.speciality-card.hidden {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    .specialities-grid {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    }
 }
 
 @media (max-width: 640px) {
@@ -234,60 +165,53 @@
                     this.textContent = showingAll ? 'Show Less' : 'Show All Specialties (' + cards.length + ')';
                 });
             }
-            }
+        }
 
         if (searchInput) {
             searchInput.addEventListener('input', function() {
-            const query = (this.value || '').toLowerCase().trim();
-            let visibleCount = 0;
+                const query = (this.value || '').toLowerCase().trim();
+                let visibleCount = 0;
 
-            cards.forEach((card, index) => {
-                const name = (card.dataset.name || '').toLowerCase();
-                const shouldShow = query === '' || name.includes(query);
-                
-                if (query !== '') {
-                    // When searching, show/hide based on search match
-                    if (shouldShow) {
-                        card.classList.remove('hidden');
-                        visibleCount++;
+                cards.forEach((card, index) => {
+                    const name = (card.dataset.name || '').toLowerCase();
+                    const shouldShow = query === '' || name.includes(query);
+                    
+                    if (query !== '') {
+                        if (shouldShow) {
+                            card.classList.remove('hidden');
+                            visibleCount++;
+                        } else {
+                            card.classList.add('hidden');
+                        }
                     } else {
-                        card.classList.add('hidden');
+                        if (index >= 8 && !showingAll) {
+                            card.classList.add('hidden');
+                        } else {
+                            card.classList.remove('hidden');
+                            visibleCount++;
+                        }
                     }
-                } else {
-                    // When not searching, respect the "show more" state
-                    if (index >= 8 && !showingAll) {
-                        card.classList.add('hidden');
-                    } else {
-                        card.classList.remove('hidden');
-                        visibleCount++;
-                    }
+                });
+
+                if (noResults) {
+                    noResults.style.display = visibleCount === 0 && query !== '' ? 'block' : 'none';
+                }
+
+                const showMoreBtn = document.getElementById('showMoreBtn');
+                if (showMoreBtn) {
+                    showMoreBtn.parentElement.style.display = query === '' ? 'block' : 'none';
                 }
             });
+            
+            searchInput.addEventListener('focus', function() {
+                this.style.transform = 'scale(1.01)';
+            });
 
-            // Show/hide "no results" message
-            if (noResults) {
-                noResults.style.display = visibleCount === 0 && query !== '' ? 'block' : 'none';
-            }
-
-            // Hide "Show More" button when searching
-            const showMoreBtn = document.getElementById('showMoreBtn');
-            if (showMoreBtn) {
-                showMoreBtn.parentElement.style.display = query === '' ? 'block' : 'none';
-            }
-        });
+            searchInput.addEventListener('blur', function() {
+                this.style.transform = 'scale(1)';
+            });
+        }
     }
-
-    // Add focus animation
-    if (searchInput) {
-        searchInput.addEventListener('focus', function() {
-            this.style.transform = 'scale(1.01)';
-        });
-
-        searchInput.addEventListener('blur', function() {
-            this.style.transform = 'scale(1)';
-        });
-    }
-}
 })();
 </script>
 {% endblock %}
