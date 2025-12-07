@@ -69,11 +69,13 @@ class DashboardController extends AbstractController
         if ($user instanceof User && $user->getDoctor()) {
             $doctor = $user->getDoctor();
 
-            // Query 1: Count total appointments for this doctor (all time, all statuses)
+            // Query 1: Count total active appointments (exclude cancelled/rejected)
             $stats['total_appointments'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->andWhere('a.doctor = :doctor')
+                ->andWhere('a.status NOT IN (:excluded)')
                 ->setParameter('doctor', $doctor)
+                ->setParameter('excluded', ['cancelled', 'rejected'])
                 ->getQuery()
                 ->getScalarResult();  // Returns array of scalar values
             $stats['total_appointments'] = count($stats['total_appointments']);  // Convert to count
@@ -117,7 +119,7 @@ class DashboardController extends AbstractController
                 ->andWhere('a.status NOT IN (:statuses)')  // Exclude these statuses
                 ->setParameter('doctor', $doctor)
                 ->setParameter('now', new \DateTime())
-                ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected'])
+                ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected', 'delayed'])
                 ->getQuery()
                 ->getScalarResult();
             $stats['upcoming'] = count($stats['upcoming']);
