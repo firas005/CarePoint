@@ -128,8 +128,23 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
    DATABASE_URL="mysql://user:password@127.0.0.1:3306/carepoint?serverVersion=8.0"
    ```
 
-4. **Create database and run migrations**
+4. **Set up the database**
+
+   **Option A: Import Sample Database (Recommended for Testing)**
    ```bash
+   # Create empty database
+   php bin/console doctrine:database:create
+   
+   # Import the sample data with pre-populated doctors, patients, and appointments
+   mysql -u your_username -p carepoint < "carepoint (4).sql"
+   
+   # For XAMPP/WAMP users (no password)
+   mysql -u root carepoint < "carepoint (4).sql"
+   ```
+   
+   **Option B: Start Fresh with Migrations**
+   ```bash
+   # Create database and run migrations
    php bin/console doctrine:database:create
    php bin/console doctrine:migrations:migrate
    ```
