@@ -26,13 +26,15 @@
 
             <div id="specialitiesList" class="specialities-grid">
                 {% for speciality in specialities %}
-                    <div class="speciality-card" data-name="{{ speciality.name|lower }}">
+                    <div class="speciality-card{{ loop.index > 8 ? ' hidden' : '' }}" data-name="{{ speciality.name|lower }}">
                         <div class="speciality-icon">🏥</div>
                         <h3>{{ speciality.name }}</h3>
                         <a class="btn primary" href="{{ path('patient_select_doctor', { specialityId: speciality.id }) }}">Choose doctor →</a>
                     </div>
                 {% endfor %}
             </div>
+            
+            <div id="showMoreContainer"></div>
         {% endif %}
     </div>
 </div>
@@ -186,56 +188,79 @@
 </style>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('specialitySearch');
-    const specialitiesList = document.getElementById('specialitiesList');
-    const noResults = document.getElementById('noResults');
-    const cards = specialitiesList ? specialitiesList.querySelectorAll('.speciality-card') : [];
-
-    // Initially show only first 8 specialties
-    let showingAll = false;
-    cards.forEach((card, index) => {
-        if (index >= 8) {
-            card.classList.add('hidden');
-        }
-    });
-
-    // Add "Show More" button if there are more than 8 specialties
-    if (cards.length > 8) {
-        const showMoreBtn = document.createElement('div');
-        showMoreBtn.style.cssText = 'text-align: center; margin-top: 1.5rem;';
-        showMoreBtn.innerHTML = '<button id="showMoreBtn" class="btn secondary" style="padding: 0.875rem 2rem;">Show All Specialties (' + cards.length + ')</button>';
-        specialitiesList.parentNode.appendChild(showMoreBtn);
-
-        document.getElementById('showMoreBtn').addEventListener('click', function() {
-            showingAll = !showingAll;
-            cards.forEach((card, index) => {
-                if (index >= 8) {
-                    if (showingAll) {
-                        card.classList.remove('hidden');
-                    } else {
-                        card.classList.add('hidden');
-                    }
-                }
-            });
-            this.textContent = showingAll ? 'Show Less' : 'Show All Specialties (' + cards.length + ')';
-        });
+(function() {
+    'use strict';
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
+    
+    function init() {
+        const searchInput = document.getElementById('specialitySearch');
+        const specialitiesList = document.getElementById('specialitiesList');
+        const noResults = document.getElementById('noResults');
+        const cards = specialitiesList ? specialitiesList.querySelectorAll('.speciality-card') : [];
 
-    if (searchInput) {
-        searchInput.addEventListener('input', function() {
+        let showingAll = false;
+
+        // Add "Show More" button if there are more than 8 specialties
+        if (cards.length > 8) {
+            const container = document.getElementById('showMoreContainer');
+            if (container) {
+                container.style.cssText = 'text-align: center; margin-top: 1.5rem;';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = 'showMoreBtn';
+                btn.className = 'btn secondary';
+                btn.style.cssText = 'padding: 0.875rem 2rem;';
+                btn.textContent = 'Show All Specialties (' + cards.length + ')';
+                container.appendChild(btn);
+                
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    showingAll = !showingAll;
+                    cards.forEach(function(card, index) {
+                        if (index >= 8) {
+                            if (showingAll) {
+                                card.classList.remove('hidden');
+                            } else {
+                                card.classList.add('hidden');
+                            }
+                        }
+                    });
+                    this.textContent = showingAll ? 'Show Less' : 'Show All Specialties (' + cards.length + ')';
+                });
+            }
+            }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
             const query = (this.value || '').toLowerCase().trim();
             let visibleCount = 0;
 
-            cards.forEach(card => {
+            cards.forEach((card, index) => {
                 const name = (card.dataset.name || '').toLowerCase();
                 const shouldShow = query === '' || name.includes(query);
                 
-                if (shouldShow) {
-                    card.classList.remove('hidden');
-                    visibleCount++;
+                if (query !== '') {
+                    // When searching, show/hide based on search match
+                    if (shouldShow) {
+                        card.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        card.classList.add('hidden');
+                    }
                 } else {
-                    card.classList.add('hidden');
+                    // When not searching, respect the "show more" state
+                    if (index >= 8 && !showingAll) {
+                        card.classList.add('hidden');
+                    } else {
+                        card.classList.remove('hidden');
+                        visibleCount++;
+                    }
                 }
             });
 
@@ -253,13 +278,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Add focus animation
-    searchInput.addEventListener('focus', function() {
-        this.style.transform = 'scale(1.01)';
-    });
+    if (searchInput) {
+        searchInput.addEventListener('focus', function() {
+            this.style.transform = 'scale(1.01)';
+        });
 
-    searchInput.addEventListener('blur', function() {
-        this.style.transform = 'scale(1)';
-    });
-});
+        searchInput.addEventListener('blur', function() {
+            this.style.transform = 'scale(1)';
+        });
+    }
+}
+})();
 </script>
 {% endblock %}
