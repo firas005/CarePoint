@@ -15,6 +15,8 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
 - [Usage](#-usage)
 - [Project Structure](#-project-structure)
 - [Database Schema](#-database-schema)
+- [Security Features](#-security-features)
+- [Future Security Enhancements](#-future-security-enhancements)
 - [Run Tests](#-run-tests)
 - [Troubleshooting](#-troubleshooting)
 - [Contributing](#-contributing)
@@ -93,10 +95,10 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
 - **Asset Management:** Symfony AssetMapper
 - **Icons:** Emoji-based (no external dependencies)
 
-### DevOps
-- **Containerization:** Docker & Docker Compose
-- **Web Server:** Symfony CLI / Nginx
-- **Database:** MySQL in Docker container
+### Tools
+- **Version Control:** Git & GitHub
+- **Web Server:** Symfony CLI / Apache / Nginx
+- **Development:** Symfony CLI, Composer
 
 ## 🚀 Installation
 
@@ -104,42 +106,9 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
 - PHP 8.2 or higher
 - Composer
 - MySQL 8.0 or higher
-- Symfony CLI (optional)
-- Docker & Docker Compose (optional)
+- Symfony CLI (recommended)
 
-### Method 1: Docker (Recommended)
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/firas005/CarePoint.git
-   cd CarePoint
-   ```
-
-2. **Start Docker containers**
-   ```bash
-   docker-compose up -d
-   ```
-
-3. **Install dependencies**
-   ```bash
-   docker-compose exec php composer install
-   ```
-
-4. **Create database and run migrations**
-   ```bash
-   docker-compose exec php php bin/console doctrine:database:create
-   docker-compose exec php php bin/console doctrine:migrations:migrate
-   ```
-
-5. **Load sample data (optional)**
-   ```bash
-   docker-compose exec php php bin/console doctrine:fixtures:load
-   ```
-
-6. **Access the application**
-   - Open your browser and navigate to `http://localhost:8000`
-
-### Method 2: Local Installation
+### Installation Steps
 
 1. **Clone the repository**
    ```bash
@@ -265,7 +234,6 @@ CarePoint/
 │   │   └── availability.html.twig
 │   └── ...
 ├── composer.json             # PHP dependencies
-├── docker-compose.yaml       # Docker services configuration
 └── README.md                 # This file
 ```
 
@@ -298,6 +266,112 @@ Appointment (N) ←→ (1) Doctor
 Appointment (N) ←→ (1) TimeSlot
 Appointment (N) ←→ (1) Service
 ```
+
+## 🔒 Security Features
+
+### Current Implementation
+
+CarePoint implements multiple security layers as part of the *Développement des Applications Sécurisées* module:
+
+#### 1. **Authentication & Authorization**
+- ✅ **Password Hashing:** Automatic password hashing using Symfony's PasswordHasher (bcrypt/argon2)
+- ✅ **Role-Based Access Control (RBAC):** Three distinct roles with strict access controls
+  - `ROLE_PATIENT` - Access to patient dashboard and booking features
+  - `ROLE_DOCTOR` - Access to doctor dashboard and appointment management
+  - `ROLE_ADMIN` - Future administrative access
+- ✅ **Session Management:** Secure session handling with Symfony Security component
+- ✅ **Remember Me:** Optional persistent authentication with secure cookie storage
+
+#### 2. **CSRF Protection**
+- ✅ **Form Protection:** All forms protected with CSRF tokens
+- ✅ **Stateless Tokens:** CSRF tokens for forms, authentication, and logout
+- ✅ **Token Validation:** Automatic token verification on form submissions
+
+#### 3. **Data Validation**
+- ✅ **Form Validation:** Symfony Validator component for input validation
+- ✅ **Entity Constraints:** Database-level constraints (unique emails, required fields)
+- ✅ **Type Safety:** PHP 8.2 strict types for type-safe code
+
+#### 4. **Access Control**
+- ✅ **Route Protection:** URL-based access control via `security.yaml`
+- ✅ **Controller Guards:** `#[IsGranted('ROLE_X')]` attributes on sensitive actions
+- ✅ **Ownership Verification:** Users can only access their own appointments/data
+
+## 🛡️ Future Security Enhancements
+
+As part of ongoing development in the *Développement des Applications Sécurisées* module, the following security features are planned:
+
+### Phase 1: Advanced Authentication
+- 🔜 **Two-Factor Authentication (2FA):**
+  - Email-based OTP verification
+  - Authenticator app support (TOTP)
+  - SMS verification for critical actions
+- 🔜 **Account Security:**
+  - Login attempt rate limiting
+  - Account lockout after failed attempts
+  - Password strength requirements
+  - Password reset with secure tokens
+  - Email verification for new accounts
+
+### Phase 2: Data Security
+- 🔜 **Encryption:**
+  - End-to-end encryption for sensitive medical data
+  - Database field encryption for patient information
+  - Secure storage of medical records
+- 🔜 **GDPR Compliance:**
+  - Data anonymization features
+  - Right to be forgotten implementation
+  - Data export functionality
+  - Privacy policy and consent management
+
+### Phase 3: API Security
+- 🔜 **API Authentication:**
+  - JWT (JSON Web Tokens) for API access
+  - OAuth2 integration for third-party services
+  - API rate limiting
+  - API key management
+- 🔜 **Security Headers:**
+  - Content Security Policy (CSP)
+  - X-Frame-Options
+  - Strict-Transport-Security (HSTS)
+  - X-Content-Type-Options
+
+### Phase 4: Monitoring & Auditing
+- 🔜 **Security Logging:**
+  - Audit trail for all critical actions
+  - Login/logout tracking
+  - Failed authentication attempts logging
+  - Data modification history
+- 🔜 **Intrusion Detection:**
+  - Suspicious activity monitoring
+  - Automated alerts for security events
+  - IP-based access control
+  - Brute-force attack prevention
+
+### Phase 5: Application Security
+- 🔜 **Input Sanitization:**
+  - XSS (Cross-Site Scripting) prevention
+  - SQL Injection protection (via Doctrine ORM)
+  - HTML purification for user inputs
+  - File upload validation and scanning
+- 🔜 **Secure Communication:**
+  - HTTPS enforcement in production
+  - Secure cookie flags (HttpOnly, Secure, SameSite)
+  - TLS/SSL certificate management
+
+### Phase 6: Medical Data Compliance
+- 🔜 **HIPAA Compliance** (if applicable):
+  - Patient data access logging
+  - Secure messaging between patients and doctors
+  - Medical record encryption
+  - Access control auditing
+- 🔜 **Data Retention Policies:**
+  - Automated data cleanup
+  - Secure deletion of expired data
+  - Backup and recovery procedures
+
+### Development Timeline
+These security features will be implemented progressively throughout the semester as part of the secure application development curriculum, with each phase building upon the previous security foundation.
 
 ## ✅ Run Tests
 

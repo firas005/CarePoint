@@ -74,6 +74,30 @@
                 </div>
             </div>
 
+            {% if appointment.status == 'delayed' and appointment.delayMinutes %}
+                <div style="background:#d97706; border:1px solid #f59e0b; border-radius:8px; padding:20px; margin-bottom:24px;">
+                    <h2 style="color:#fef3c7; font-size:18px; font-weight:600; margin:0 0 12px 0;">⏱️ Appointment Delayed</h2>
+                    <p style="color:#fef3c7; font-size:16px; margin:0 0 8px 0;">
+                        <strong>Delay Time:</strong> {{ appointment.delayMinutes }} minutes
+                    </p>
+                    {% if appointment.delayReason %}
+                        <p style="color:#fef3c7; font-size:16px; margin:0;">
+                            <strong>Reason:</strong> {{ appointment.delayReason }}
+                        </p>
+                    {% endif %}
+                    <p style="color:#fef3c7; font-size:14px; margin:12px 0 0 0;">
+                        <strong>New Expected Time:</strong> {{ appointment.timeSlot.startTime|date_modify('+'~appointment.delayMinutes~' minutes')|date('D, M d, Y H:i') }}
+                    </p>
+                </div>
+            {% endif %}
+
+            {% if appointment.status == 'cancelled' and appointment.cancellationReason %}
+                <div style="background:#7c2d12; border:1px solid #ea580c; border-radius:8px; padding:20px; margin-bottom:24px;">
+                    <h2 style="color:#fed7aa; font-size:18px; font-weight:600; margin:0 0 12px 0;">❌ Cancellation Reason</h2>
+                    <p style="color:#fed7aa; font-size:16px; margin:0;">{{ appointment.cancellationReason }}</p>
+                </div>
+            {% endif %}
+
             {% if appointment.service.description %}
                 <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:20px; margin-bottom:24px;">
                     <h2 style="color:#f1f5f9; font-size:18px; font-weight:600; margin:0 0 12px 0;">Service Description</h2>

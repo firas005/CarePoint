@@ -31,17 +31,21 @@ class AppointmentService
         }
 
         // Check if patient already has an appointment with this doctor on the same day
-        $slotDate = $slot->getStartTime()->format('Y-m-d');
+        $slotDate = $slot->getStartTime();
+        $startOfDay = (clone $slotDate)->setTime(0, 0, 0);
+        $endOfDay = (clone $slotDate)->setTime(23, 59, 59);
+        
         $existingAppointment = $this->appointmentRepository
             ->createQueryBuilder('a')
             ->leftJoin('a.timeSlot', 't')
             ->andWhere('a.patient = :patient')
             ->andWhere('a.doctor = :doctor')
-            ->andWhere('DATE(t.startTime) = :date')
+            ->andWhere('t.startTime BETWEEN :startOfDay AND :endOfDay')
             ->andWhere('a.status NOT IN (:statuses)')
             ->setParameter('patient', $patient)
             ->setParameter('doctor', $doctor)
-            ->setParameter('date', $slotDate)
+            ->setParameter('startOfDay', $startOfDay)
+            ->setParameter('endOfDay', $endOfDay)
             ->setParameter('statuses', ['cancelled', 'rejected'])
             ->setMaxResults(1)
             ->getQuery()

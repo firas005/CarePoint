@@ -87,6 +87,11 @@
                                     <button type="button" class="btn small warning" onclick="openCancelModal({{ appointment.id }})">Cancel</button>
                                     <button type="button" class="btn small info" onclick="openDelayModal({{ appointment.id }})">Running Late</button>
                                 {% endif %}
+                                {% if appointment.status in ['completed', 'cancelled', 'rejected'] %}
+                                    <form method="post" action="{{ path('doctor_appointment_delete', {id: appointment.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Delete this appointment from history?');">
+                                        <button type="submit" class="btn small" style="background: #ef4444; color: white; border: none; cursor: pointer;">🗑️ Delete</button>
+                                    </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -129,6 +134,11 @@
                                     <button type="button" class="btn small warning" onclick="openCancelModal({{ appointment.id }})">Cancel</button>
                                     <button type="button" class="btn small info" onclick="openDelayModal({{ appointment.id }})">Running Late</button>
                                 {% endif %}
+                                {% if appointment.status in ['completed', 'cancelled', 'rejected'] %}
+                                    <form method="post" action="{{ path('doctor_appointment_delete', {id: appointment.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Delete this appointment from history?');">
+                                        <button type="submit" class="btn small" style="background: #ef4444; color: white; border: none; cursor: pointer;">🗑️ Delete</button>
+                                    </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}
@@ -170,6 +180,11 @@
                         </div>
                         <div class="appointment-actions">
                             <a href="{{ path('doctor_appointment_notes', {id: appointment.id}) }}" class="btn small">View Notes</a>
+                            {% if appointment.status in ['completed', 'cancelled', 'rejected'] %}
+                                <form method="post" action="{{ path('doctor_appointment_delete', {id: appointment.id}) }}" style="display: inline; margin: 0;" onsubmit="return confirm('Delete this appointment from history?');">
+                                    <button type="submit" class="btn small" style="background: #ef4444; color: white; border: none; cursor: pointer;">🗑️ Delete</button>
+                                </form>
+                            {% endif %}
                         </div>
                     </div>
                 {% endfor %}

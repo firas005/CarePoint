@@ -19,16 +19,27 @@
                             <div class="muted">{{ appointment.timeSlot.startTime|date('D, M j, Y \\a\\t H:i') }}</div>
                             <div class="muted">{{ appointment.service.name }} - ${{ appointment.service.price|number_format(2) }}</div>
                             <div style="margin-top:8px;">
-                                <span class="pill" style="background:{% if appointment.status == 'scheduled' %}#1e40af{% elseif appointment.status == 'completed' %}#065f46{% else %}#7c2d12{% endif %}">
+                                <span class="pill" style="background:{% if appointment.status == 'scheduled' %}#1e40af{% elseif appointment.status == 'completed' %}#065f46{% elseif appointment.status == 'delayed' %}#d97706{% else %}#7c2d12{% endif %}">
                                     {{ appointment.status|upper }}
                                 </span>
                             </div>
+                            {% if appointment.status == 'delayed' and appointment.delayMinutes %}
+                                <div class="muted" style="margin-top:8px; color:#f59e0b;">
+                                    ⏱️ Delayed by {{ appointment.delayMinutes }} minutes
+                                    {% if appointment.delayReason %}- {{ appointment.delayReason }}{% endif %}
+                                </div>
+                            {% endif %}
                         </div>
                         <div style="display:flex; flex-direction:column; gap:6px;">
                             <a class="btn primary" href="{{ path('patient_appointment_view', { id: appointment.id }) }}" style="white-space:nowrap;">View</a>
                             {% if appointment.status == 'scheduled' %}
                                 <form method="post" action="{{ path('patient_appointment_cancel', { id: appointment.id }) }}" style="margin:0;">
                                     <button class="btn secondary" style="width:100%; cursor:pointer;">Cancel</button>
+                                </form>
+                            {% endif %}
+                            {% if appointment.status in ['completed', 'cancelled', 'rejected'] %}
+                                <form method="post" action="{{ path('patient_appointment_delete', { id: appointment.id }) }}" style="margin:0;" onsubmit="return confirm('Are you sure you want to delete this appointment from your history?');">
+                                    <button class="btn" style="width:100%; cursor:pointer; background:#ef4444; color:white;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">Delete</button>
                                 </form>
                             {% endif %}
                         </div>

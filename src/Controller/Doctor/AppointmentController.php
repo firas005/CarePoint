@@ -210,4 +210,32 @@ class AppointmentController extends AbstractController
 
         return $this->redirectToRoute('doctor_appointments');
     }
+
+    #[Route('/{id}/delete', name: 'doctor_appointment_delete', requirements: ['id' => '\\d+'], methods: ['POST'])]
+    public function delete(int $id): Response
+    {
+        $appointment = $this->appointmentRepository->find($id);
+        
+        if (!$appointment) {
+            throw $this->createNotFoundException('Appointment not found');
+        }
+
+        // Verify this appointment belongs to the current doctor
+        $user = $this->getUser();
+        if (!$user instanceof \App\Entity\User || $appointment->getDoctor() !== $user->getDoctor()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        // Only allow deletion of completed or cancelled appointments
+        if (!in_array($appointment->getStatus(), ['completed', 'cancelled', 'rejected'])) {
+            $this->addFlash('error', 'Only completed, cancelled, or rejected appointments can be deleted.');
+            return $this->redirectToRoute('doctor_appointments');
+        }
+
+        $this->entityManager->remove($appointment);
+        $this->entityManager->flush();
+        $this->addFlash('success', 'Appointment deleted successfully.');
+
+        return $this->redirectToRoute('doctor_appointments');
+    }
 }
