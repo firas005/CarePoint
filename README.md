@@ -333,9 +333,12 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 👨‍💻 Author
 
-**Mohamed Firas Ben Hmida**
-**Rym Ben Attia**
-**Kawther Ben Salah**
+**Mohamed Firas Ben Hmida**  
+<br>
+**Rym Ben Attia**  
+<br>
+**Kawther Ben Salah**  
+<br>
 **Houssem Eddine Ben Chaabene**
 ## 🙏 Acknowledgments
 
