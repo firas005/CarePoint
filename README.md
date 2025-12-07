@@ -226,6 +226,9 @@ CarePoint/
 │       └── ...Repository.php
 ├── templates/                # Twig templates
 │   ├── base.html.twig        # Base layout
+│   ├── home/                 # Public landing pages
+│   │   ├── index.html.twig   # Homepage hero/CTA/stats
+│   │   └── about.html.twig   # About page layout
 │   ├── patient/              # Patient views
 │   │   ├── dashboard.html.twig
 │   │   └── book_appointment/ # 3-step booking flow

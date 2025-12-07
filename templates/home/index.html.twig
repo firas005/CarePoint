@@ -3,267 +3,307 @@
 {% block title %}CarePoint - Medical Appointment System{% endblock %}
 
 {% block body %}
-<div class="home-hero">
-    <div class="hero-content">
-        <h1>🏥 Welcome to CarePoint</h1>
-        <p class="subtitle">Book your medical appointments online</p>
-        
-        <div class="cta-buttons">
-            {% if app.user %}
-                {% if 'ROLE_DOCTOR' in app.user.roles %}
-                    <a href="{{ path('doctor_dashboard') }}" class="btn primary large">Go to Dashboard</a>
+<section class="hero">
+    <div class="hero__grid page">
+        <div class="hero__copy">
+            <p class="eyebrow">Trusted digital care</p>
+            <h1>CarePoint connects patients & doctors in minutes</h1>
+            <p class="lead">Search, book, and manage appointments with real-time availability, secure access, and delightful UX.</p>
+            <div class="hero__actions">
+                {% if app.user %}
+                    {% if 'ROLE_DOCTOR' in app.user.roles %}
+                        <a href="{{ path('doctor_dashboard') }}" class="btn primary">Go to Dashboard</a>
+                    {% else %}
+                        <a href="{{ path('patient_dashboard') }}" class="btn primary">Go to Dashboard</a>
+                    {% endif %}
+                    <a href="{{ path('app_logout') }}" class="btn secondary">Logout</a>
                 {% else %}
-                    <a href="{{ path('patient_dashboard') }}" class="btn primary large">Go to Dashboard</a>
+                    <div class="hero__actions-row">
+                        <a href="{{ path('app_register') }}" class="btn primary">Login</a>
+                        <a href="{{ path('app_login') }}" class="btn secondary sign-cta">Sign In</a>
+                    </div>
+                    <a href="{{ path('home_about') }}" class="btn about-cta full-width">About us</a>
                 {% endif %}
-                <a href="{{ path('app_logout') }}" class="btn secondary large">Logout</a>
-            {% else %}
-                <a href="{{ path('app_register') }}" class="btn primary large">Get Started</a>
-                <a href="{{ path('app_login') }}" class="btn secondary large">Sign In</a>
-            {% endif %}
-        </div>
-    </div>
-</div>
-
-<div class="features-section">
-    <div class="page">
-        <h2>Why Choose CarePoint?</h2>
-        
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">📅</div>
-                <h3>Easy Scheduling</h3>
-                <p>Book appointments with just a few clicks. Choose your preferred date, time, and doctor.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">👨‍⚕️</div>
-                <h3>Qualified Doctors</h3>
-                <p>Access a network of experienced medical professionals across multiple specialties.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">⏰</div>
-                <h3>Time Saving</h3>
-                <p>No more waiting in queues. Check availability and book your slot in advance.</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">🔒</div>
-                <h3>Secure & Private</h3>
-                <p>Your health information is protected with industry-standard security measures.</p>
             </div>
         </div>
-    </div>
-</div>
-
-<div class="how-it-works">
-    <div class="page">
-        <h2>How It Works</h2>
-        
-        <div class="steps">
-            <div class="step">
-                <div class="step-number">1</div>
-                <h3>Register</h3>
-                <p>Create your account as a patient or doctor</p>
+        <div class="hero__card">
+            <div class="hero__card-header">
+                <div>
+                    <p class="muted" style="margin:0;">Today's snapshot</p>
+                    <h3 style="margin:4px 0 0 0;">Your practice at a glance</h3>
+                </div>
+                <span class="pill pill-info pulse">Live</span>
             </div>
-            <div class="step">
-                <div class="step-number">2</div>
-                <h3>Browse</h3>
-                <p>Explore available doctors and services</p>
+            <div class="hero__stats">
+                <div class="stat">
+                    <p class="muted">Appointments</p>
+                    <strong>Book, approve, delay</strong>
+                </div>
+                <div class="stat">
+                    <p class="muted">Patients</p>
+                    <strong>Secure profiles</strong>
+                </div>
+                <div class="stat">
+                    <p class="muted">Services</p>
+                    <strong>Custom pricing</strong>
+                </div>
             </div>
-            <div class="step">
-                <div class="step-number">3</div>
-                <h3>Book</h3>
-                <p>Select your preferred date and time</p>
+            <div class="hero__cta">
+                <p class="muted">New here?</p>
+                <div class="hero__cta-actions">
+                    <a href="{{ path('app_register') }}" class="btn primary">Create account</a>
+                    <a href="{{ path('app_login') }}" class="btn ghost sign-cta">Sign in</a>
+                </div>
             </div>
-            <div class="step">
-                <div class="step-number">4</div>
-                <h3>Confirm</h3>
-                <p>Get instant confirmation of your appointment</p>
+            <div class="hero__logo-mark" aria-hidden="true">
+                <svg width="160" height="42" viewBox="0 0 200 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="cpGrad" x1="0" y1="0" x2="200" y2="70" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#38bdf8"/>
+                            <stop offset="1" stop-color="#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="6" y="6" width="188" height="58" rx="12" fill="url(#cpGrad)" opacity="0.12" stroke="#38bdf8" stroke-width="2" />
+                    <text x="18" y="45" fill="#e2e8f0" font-family="'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800">Care</text>
+                    <text x="94" y="45" fill="#c084fc" font-family="'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800">Point</text>
+                </svg>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<style>
-.home-hero {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    padding: 80px 20px;
-    text-align: center;
-    margin-bottom: 60px;
-}
 
-.hero-content h1 {
-    font-size: 3rem;
-    color: #f1f5f9;
-    margin-bottom: 1rem;
-    font-weight: 700;
-}
+        <style>
+            .hero {
+                background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.15), transparent 30%),
+                            radial-gradient(circle at 80% 0%, rgba(56, 189, 248, 0.18), transparent 28%),
+                            linear-gradient(135deg, #0b1222 0%, #0f172a 60%, #111827 100%);
+                padding: 20px 0 6px 0;
+            }
 
-.subtitle {
-    font-size: 1.5rem;
-    color: #cbd5e1;
-    margin-bottom: 2rem;
-}
+            .hero__grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+                gap: 0.75rem;
+                align-items: stretch;
+            }
 
-.cta-buttons {
-    display: flex;
-    gap: 1rem;
-    justify-content: center;
-    flex-wrap: wrap;
-}
+            .hero__copy h1 {
+                font-size: 2.25rem;
+                margin: 0 0 0.75rem 0;
+            }
 
-.btn.large {
-    padding: 12px 32px;
-    font-size: 1.125rem;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    display: inline-block;
-    cursor: pointer;
-}
+            .lead {
+                color: #cbd5e1;
+                font-size: 1rem;
+                margin: 0 0 1rem 0;
+            }
 
-.btn.primary {
-    background: #38bdf8;
-    color: #0f172a;
-    border: 2px solid #38bdf8;
-}
+            .eyebrow {
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: #a5b4fc;
+                font-weight: 700;
+                font-size: 0.8rem;
+                margin-bottom: 0.35rem;
+            }
 
-.btn.primary:hover {
-    background: #0ea5e9;
-    border-color: #0ea5e9;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(56, 189, 248, 0.3);
-}
+            .hero__actions {
+                display: flex;
+                flex-direction: column;
+                gap: 0.4rem;
+            }
 
-.btn.secondary {
-    background: transparent;
-    color: #38bdf8;
-    border: 2px solid #38bdf8;
-}
+            .hero__actions-row {
+                display: flex;
+                gap: 0.45rem;
+                flex-wrap: wrap;
+            }
 
-.btn.secondary:hover {
-    background: #38bdf8;
-    color: #0f172a;
-    transform: translateY(-2px);
-}
+            .about-cta.full-width {
+                width: fit-content;
+            }
 
-.features-section {
-    padding: 60px 20px;
-    background: #0f172a;
-}
+            .hero__card {
+                background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92));
+                border: 1px solid #334155;
+                border-radius: var(--radius-lg);
+                padding: 0.8rem;
+                box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+                display: flex;
+                flex-direction: column;
+                gap: 0.35rem;
+                position: relative;
+                overflow: hidden;
+            }
 
-.features-section h2 {
-    text-align: center;
-    font-size: 2.5rem;
-    color: #f1f5f9;
-    margin-bottom: 3rem;
-}
+            .hero__card::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+                            radial-gradient(circle at 80% 10%, rgba(139, 92, 246, 0.12), transparent 45%);
+                pointer-events: none;
+                z-index: 0;
+            }
 
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 2rem;
-}
+            .hero__card * {
+                position: relative;
+                z-index: 1;
+            }
 
-.feature-card {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    padding: 2rem;
-    border-radius: 0.75rem;
-    border: 1px solid #334155;
-    transition: all 0.3s ease;
-    text-align: center;
-}
+            .hero__card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            }
 
-.feature-card:hover {
-    transform: translateY(-8px);
-    border-color: #38bdf8;
-    box-shadow: 0 12px 24px rgba(56, 189, 248, 0.15);
-}
+            .hero__stats {
+                display: flex;
+                gap: 0.6rem;
+                margin: 0;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
 
-.feature-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
-}
+            .stat {
+                flex: 1 1 30%;
+                min-width: 180px;
+                padding: 0.62rem;
+                border: 1px solid #1f2937;
+                border-radius: var(--radius-md);
+                background: rgba(17, 24, 39, 0.9);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+                text-align: center;
+            }
 
-.feature-card h3 {
-    color: #f1f5f9;
-    margin-bottom: 0.75rem;
-    font-size: 1.25rem;
-}
+            .stat p {
+                margin: 0 0 0.25rem 0;
+                font-size: 0.9rem;
+            }
 
-.feature-card p {
-    color: #cbd5e1;
-    line-height: 1.6;
-}
+            .stat strong {
+                font-size: 0.95rem;
+            }
 
-.how-it-works {
-    padding: 60px 20px;
-    background: #1e293b;
-}
+            .hero__cta {
+                padding: 0.68rem;
+                border: 1px dashed #334155;
+                border-radius: var(--radius-md);
+                background: rgba(56, 189, 248, 0.05);
+                margin-top: auto;
+                margin-bottom: auto;
+            }
 
-.how-it-works h2 {
-    text-align: center;
-    font-size: 2.5rem;
-    color: #f1f5f9;
-    margin-bottom: 3rem;
-}
+            .hero__cta-actions {
+                display: flex;
+                gap: 0.45rem;
+                margin-top: 0.3rem;
+            }
 
-.steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 2rem;
-    max-width: 1200px;
-    margin: 0 auto;
-}
+            .hero__logo-mark {
+                display: flex;
+                justify-content: center;
+                margin-top: 0.25rem;
+                opacity: 0.8;
+                filter: drop-shadow(0 6px 12px rgba(56, 189, 248, 0.15));
+            }
 
-.step {
-    text-align: center;
-    position: relative;
-}
+            .pill-info {
+                background: rgba(56, 189, 248, 0.16);
+                color: #38bdf8;
+                border: 1px solid rgba(56, 189, 248, 0.35);
+                padding: 0.2rem 0.65rem;
+                border-radius: var(--radius-pill);
+                font-size: 0.85rem;
+            }
 
-.step-number {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    background: #38bdf8;
-    color: #0f172a;
-    border-radius: 50%;
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-}
+            .pulse {
+                position: relative;
+            }
 
-.step h3 {
-    color: #f1f5f9;
-    margin-bottom: 0.5rem;
-    font-size: 1.125rem;
-}
+            .pulse::after {
+                content: '';
+                position: absolute;
+                inset: -4px;
+                border: 1px solid rgba(56, 189, 248, 0.4);
+                border-radius: var(--radius-pill);
+                opacity: 0;
+                animation: pulse 1.8s ease-out infinite;
+            }
 
-.step p {
-    color: #cbd5e1;
-}
+            @keyframes pulse {
+                0% { opacity: 0.7; transform: scale(0.96); }
+                70% { opacity: 0; transform: scale(1.2); }
+                100% { opacity: 0; transform: scale(1.2); }
+            }
 
-@media (max-width: 768px) {
-    .hero-content h1 {
-        font-size: 2rem;
-    }
+            .sign-cta {
+                position: relative;
+                overflow: hidden;
+                transition: transform 160ms ease, box-shadow 160ms ease;
+            }
 
-    .subtitle {
-        font-size: 1.125rem;
-    }
+            .sign-cta::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -120%;
+                width: 120%;
+                height: 100%;
+                background: linear-gradient(120deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+                transform: skewX(-20deg);
+                transition: left 260ms ease;
+            }
 
-    .cta-buttons {
-        flex-direction: column;
-    }
+            .sign-cta:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            }
 
-    .features-section h2,
-    .how-it-works h2 {
-        font-size: 1.75rem;
-    }
-}
-</style>
-{% endblock %}
+            .sign-cta:hover::after {
+                left: 110%;
+            }
+
+            .about-cta {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                background: linear-gradient(120deg, #38bdf8, #8b5cf6);
+                color: #0b1222;
+                border: none;
+                box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+                transition: transform 180ms ease, box-shadow 180ms ease, background-position 180ms ease;
+                background-size: 200% 200%;
+            }
+
+            .about-cta::after {
+                content: '→';
+                font-weight: 700;
+                transition: transform 180ms ease;
+            }
+
+            .about-cta:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 26px rgba(139, 92, 246, 0.25);
+                background-position: 80% 50%;
+            }
+
+            .about-cta:hover::after {
+                transform: translateX(3px);
+            }
+
+            @media (max-width: 768px) {
+                .hero__copy h1 {
+                    font-size: 2rem;
+                }
+
+                .hero__cta-actions {
+                    flex-direction: column;
+                }
+
+            }
+        </style>
+
+        {% endblock %}

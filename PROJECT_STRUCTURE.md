@@ -401,6 +401,19 @@ Repositories contain custom database queries using Doctrine Query Builder.
   - JavaScript imports
 - **All other templates extend this**
 
+### `templates/home/`
+
+#### `index.html.twig`
+**Purpose:** Public landing page
+- Hero with login/sign-up CTAs, About link, inline CarePoint logo
+- Stats row for services, patients, reviews
+- Services strip with concise cards and CTA copy
+
+#### `about.html.twig`
+**Purpose:** Public About page
+- Leads with "Why CarePoint" value props
+- Highlights services grid and process steps
+
 ### `templates/patient/`
 
 #### `dashboard.html.twig`

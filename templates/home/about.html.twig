@@ -1,0 +1,182 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}About CarePoint{% endblock %}
+
+{% block body %}
+<section class="section features" style="padding-top: 32px;">
+    <div class="page">
+        <div class="section__header">
+            <p class="eyebrow">Why CarePoint</p>
+            <h2>Designed for modern healthcare</h2>
+            <p class="muted">Built for speed, security, and clarity—whether you're managing a clinic or booking for your family.</p>
+            <a href="{{ path('app_home') }}" class="btn home-btn">Back to home</a>
+        </div>
+        <div class="features__grid">
+            <article class="feature">
+                <div class="feature__icon">📅</div>
+                <h3>Frictionless booking</h3>
+                <p>Search by specialty, pick a doctor, and lock your slot in under a minute.</p>
+            </article>
+            <article class="feature">
+                <div class="feature__icon">🛡️</div>
+                <h3>Security first</h3>
+                <p>Role-based access, CSRF protection, hashed passwords, and planned 2FA rollout.</p>
+            </article>
+            <article class="feature">
+                <div class="feature__icon">⚡</div>
+                <h3>Real-time status</h3>
+                <p>Instant visibility into delayed, approved, or rescheduled appointments.</p>
+            </article>
+            <article class="feature">
+                <div class="feature__icon">💳</div>
+                <h3>Service clarity</h3>
+                <p>Transparent services and pricing so patients know exactly what they're booking.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section steps">
+    <div class="page">
+        <div class="section__header">
+            <p class="eyebrow">How it works</p>
+            <h2>Book in four simple steps</h2>
+        </div>
+        <div class="steps__grid">
+            <div class="step">
+                <span class="step__number">1</span>
+                <div>
+                    <h4>Create your account</h4>
+                    <p class="muted">Patient or doctor with tailored onboarding.</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step__number">2</span>
+                <div>
+                    <h4>Choose speciality</h4>
+                    <p class="muted">Explore 70+ specialties and sub-specialties.</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step__number">3</span>
+                <div>
+                    <h4>Select slot</h4>
+                    <p class="muted">See live availability and pick the time that fits.</p>
+                </div>
+            </div>
+            <div class="step">
+                <span class="step__number">4</span>
+                <div>
+                    <h4>Confirm & track</h4>
+                    <p class="muted">Get confirmations, delays, and updates instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .section {
+        padding: 40px 0;
+    }
+
+    .section__header {
+        text-align: center;
+        max-width: 680px;
+        margin: 0 auto 1.25rem auto;
+    }
+
+    .features {
+        background: #0f172a;
+    }
+
+    .features__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .feature {
+        background: #111827;
+        border: 1px solid #1f2937;
+        border-radius: var(--radius-md);
+        padding: 1rem;
+    }
+
+    .feature__icon {
+        font-size: 1.4rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .home-btn {
+        margin-top: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: linear-gradient(120deg, #38bdf8, #8b5cf6);
+        border: none;
+        color: #0b1222;
+        box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+        transition: transform 180ms ease, box-shadow 180ms ease, background-position 180ms ease;
+        background-size: 200% 200%;
+    }
+
+    .home-btn::after {
+        content: '→';
+        font-weight: 700;
+        transition: transform 180ms ease;
+    }
+
+    .home-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(139, 92, 246, 0.25);
+        background-position: 80% 50%;
+    }
+
+    .home-btn:hover::after {
+        transform: translateX(3px);
+    }
+
+    .steps {
+        background: #0b1222;
+    }
+
+    .steps__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.65rem;
+    }
+
+    .step {
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.75rem;
+        border: 1px solid #1f2937;
+        border-radius: var(--radius-md);
+        background: #0f172a;
+    }
+
+    .step__number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #38bdf8;
+        color: #0f172a;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+        .features__grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .steps__grid {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+    }
+</style>
+{% endblock %}

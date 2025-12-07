@@ -46,4 +46,10 @@ class HomeController extends AbstractController
         // User not logged in, show public homepage
         return $this->render('home/index.html.twig');
     }
+
+    #[Route('/about', name: 'home_about', methods: ['GET'])]
+    public function about(): Response
+    {
+        return $this->render('home/about.html.twig');
+    }
 }
