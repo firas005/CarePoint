@@ -43,7 +43,7 @@ class DashboardController extends AbstractController
      * 
      * @return Response Rendered dashboard with statistics
      */
-    #[Route('/dashboard', name: 'patient_dashboard', methods: ['GET'])]
+    #[Route('', name: 'patient_dashboard', methods: ['GET'])]
     public function index(): Response
     {
         // Get currently logged-in user
@@ -73,7 +73,7 @@ class DashboardController extends AbstractController
                 ->getSingleScalarResult();
             
             // Query 2: Count upcoming appointments
-            // Criteria: time in future AND confirmed status (not pending/cancelled/completed)
+            // Criteria: time in future AND NOT completed/cancelled/pending/rejected
             $stats['upcoming'] = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->select('COUNT(a.id)')
@@ -83,7 +83,7 @@ class DashboardController extends AbstractController
                 ->andWhere('a.status NOT IN (:statuses)')  // Exclude these statuses
                 ->setParameter('patient', $patient)
                 ->setParameter('now', new \DateTime())  // Current date/time
-                ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected', 'delayed'])
+                ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected'])
                 ->getQuery()
                 ->getSingleScalarResult();
             

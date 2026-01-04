@@ -299,32 +299,32 @@
 </style>
 
 <script>
-// Tab switching - run immediately
 document.addEventListener('DOMContentLoaded', function() {
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const tabContents = document.querySelectorAll('.tab-content');
-    
-    tabBtns.forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const tabName = this.getAttribute('data-tab');
-            
-            // Remove active class from all
-            tabBtns.forEach(b => b.classList.remove('active'));
-            tabContents.forEach(c => c.classList.remove('active'));
-            
-            // Add active class to current
-            this.classList.add('active');
-            const targetTab = document.getElementById('tab-' + tabName);
-            if (targetTab) {
-                targetTab.classList.add('active');
-            }
-        });
-    });
-});
+    // ===== Tab Switching =====
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+    const tabContents = Array.from(document.querySelectorAll('.tab-content'));
 
-// Slots rendering
-document.addEventListener('DOMContentLoaded', function() {
+    const activateTab = (tabName) => {
+        tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        tabContents.forEach(c => {
+            const isTarget = c.id === 'tab-' + tabName;
+            c.classList.toggle('active', isTarget);
+            c.toggleAttribute('hidden', !isTarget);
+        });
+    };
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            activateTab(btn.dataset.tab);
+        });
+        btn.setAttribute('tabindex', '0');
+    });
+
+    // Ensure default state
+    activateTab(document.querySelector('.tab-btn.active')?.dataset.tab || 'single');
+
+    // ===== Slots Rendering =====
     const slotsData = {
         {% for slot in slots %}
         '{{ slot.startTime|date("Y-m-d") }}': {

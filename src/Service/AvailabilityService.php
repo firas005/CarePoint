@@ -33,9 +33,10 @@ class AvailabilityService
     }
 
     /**
-     * Generate 30 days of slots for the given availability. Slots are 30 minutes by default.
+     * Generate upcoming weekly slots (default 7 days) for the given availability.
+     * Existing future slots for this availability are removed before regenerating.
      */
-    public function generateTimeSlots(int $availabilityId, int $days = 30, int $slotMinutes = 30): array
+    public function generateTimeSlots(int $availabilityId, int $days = 7, int $slotMinutes = 30): array
     {
         $availability = $this->availabilityRepository->find($availabilityId);
         if (!$availability) {
@@ -45,6 +46,16 @@ class AvailabilityService
         $created = [];
         $today = new \DateTimeImmutable('today');
         $targetDayName = strtolower($availability->getDayOfWeek());
+
+        // Remove existing future slots for this availability to avoid duplicates
+        $this->timeSlotRepository->createQueryBuilder('t')
+            ->delete()
+            ->andWhere('t.availability = :availability')
+            ->andWhere('t.startTime >= :today')
+            ->setParameter('availability', $availability)
+            ->setParameter('today', $today)
+            ->getQuery()
+            ->execute();
 
         for ($i = 0; $i < $days; $i++) {
             $currentDay = $today->modify("+{$i} day");

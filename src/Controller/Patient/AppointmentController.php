@@ -14,6 +14,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -46,22 +47,50 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/select-doctor/{specialityId}', name: 'patient_select_doctor', requirements: ['specialityId' => '\\d+'], methods: ['GET'])]
-    public function selectDoctor(int $specialityId): Response
+    #[Route('/select-doctor/{specialitySlug}', name: 'patient_select_doctor', requirements: ['specialitySlug' => '[A-Za-z0-9\-]+' ], methods: ['GET'])]
+    public function selectDoctor(string $specialitySlug): Response
     {
-        $speciality = $this->specialityRepository->find($specialityId);
+        if ($specialitySlug === 'all') {
+            return $this->redirectToRoute('patient_book_appointment');
+        }
+
+        $speciality = $this->findSpecialityBySlugOrId($specialitySlug);
         if (!$speciality) {
             $this->addFlash('error', 'Speciality not found.');
 
             return $this->redirectToRoute('patient_book_appointment');
         }
 
-        $doctors = $this->doctorRepository->findBySpecialityId($specialityId);
+        $doctors = $speciality->getDoctors()->toArray();
 
         return $this->render('patient/book_appointment/step2_doctor.html.twig', [
             'speciality' => $speciality,
             'doctors' => $doctors,
         ]);
+    }
+
+    private function slugify(string $text): string
+    {
+        $slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $text), '-'));
+        return $slug !== '' ? $slug : 'item';
+    }
+
+    private function findSpecialityBySlugOrId(string $value)
+    {
+        // Try slug match first
+        $all = $this->specialityRepository->findAll();
+        foreach ($all as $spec) {
+            if ($this->slugify((string) $spec->getName()) === strtolower($value)) {
+                return $spec;
+            }
+        }
+
+        // Fallback: numeric ID
+        if (ctype_digit($value)) {
+            return $this->specialityRepository->find((int) $value);
+        }
+
+        return null;
     }
 
     #[Route('/select-slot/{doctorId}', name: 'patient_select_slot', requirements: ['doctorId' => '\\d+'], methods: ['GET'])]
@@ -82,9 +111,19 @@ class AppointmentController extends AbstractController
         ]);
     }
 
-    #[Route('/select-service/{doctorId}/{slotId}', name: 'patient_select_service', requirements: ['doctorId' => '\\d+', 'slotId' => '\\d+'], methods: ['GET'])]
-    public function selectService(int $doctorId, int $slotId): Response
+    #[Route('/select-service/{doctorId}/{slotId}', name: 'patient_select_service_legacy', requirements: ['doctorId' => '\\d+', 'slotId' => '\\d+'])]
+    public function selectServiceLegacy(int $doctorId): Response
     {
+        // Legacy route for old URL pattern - redirect back to slots for this doctor
+        return $this->redirectToRoute('patient_select_slot', ['doctorId' => $doctorId]);
+    }
+
+    #[Route('/select-service', name: 'patient_select_service', methods: ['POST'])]
+    public function selectService(Request $request): Response
+    {
+        $doctorId = $request->request->getInt('doctor_id');
+        $slotId = $request->request->getInt('slot_id');
+
         $doctor = $this->doctorRepository->find($doctorId);
         $slot = $this->timeSlotRepository->find($slotId);
         if (!$doctor || !$slot) {
@@ -173,6 +212,28 @@ class AppointmentController extends AbstractController
         $filter = $request->query->get('filter', 'all');
 
         if ($user instanceof User && $user->getPatient()) {
+            // Auto-mark past pending appointments as no-show
+            $now = new \DateTime();
+            $pastPendingAppointments = $this->appointmentRepository
+                ->createQueryBuilder('a')
+                ->leftJoin('a.timeSlot', 't')
+                ->andWhere('a.patient = :patient')
+                ->andWhere('a.status = :pending')
+                ->andWhere('t.startTime < :now')
+                ->setParameter('patient', $user->getPatient())
+                ->setParameter('pending', 'pending')
+                ->setParameter('now', $now)
+                ->getQuery()
+                ->getResult();
+
+            // Update them to no-show
+            foreach ($pastPendingAppointments as $appointment) {
+                $appointment->setStatus('no-show');
+            }
+            if (!empty($pastPendingAppointments)) {
+                $this->entityManager->flush();
+            }
+
             $qb = $this->appointmentRepository
                 ->createQueryBuilder('a')
                 ->leftJoin('a.doctor', 'd')
@@ -186,7 +247,7 @@ class AppointmentController extends AbstractController
             if ($filter === 'upcoming') {
                 $qb->andWhere('t.startTime > :now')
                     ->andWhere('a.status NOT IN (:statuses)')
-                    ->setParameter('now', new \DateTime())
+                    ->setParameter('now', $now)
                     ->setParameter('statuses', ['completed', 'cancelled', 'pending', 'rejected']);
             } elseif ($filter === 'completed') {
                 $qb->andWhere('a.status = :completed')

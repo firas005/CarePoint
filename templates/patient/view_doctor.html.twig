@@ -27,7 +27,7 @@
         </div>
 
         <div class="section">
-            <a class="btn primary" href="{{ path('patient_book_appointment') }}">Book appointment</a>
+            <a class="btn primary" href="{{ path('patient_select_slot', { doctorId: doctor.id }) }}">Book appointment</a>
             <a class="btn secondary" href="{{ path('patient_doctor_list') }}">Back to doctors</a>
         </div>
     </div>

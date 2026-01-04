@@ -15,11 +15,11 @@ use Symfony\Component\Routing\Attribute\Route;
  * CRUD controller for individual time slots.
  * Time slots are typically generated from availability windows and linked to appointments.
  */
-#[Route('/time/slot')]
+#[Route('/admin/time-slots', name: 'admin_time_slot_')]
 final class TimeSlotController extends AbstractController
 {
     /** List all time slots */
-    #[Route(name: 'app_time_slot_index', methods: ['GET'])]
+    #[Route(name: 'index', methods: ['GET'])]
     public function index(TimeSlotRepository $timeSlotRepository): Response
     {
         return $this->render('time_slot/index.html.twig', [
@@ -28,7 +28,7 @@ final class TimeSlotController extends AbstractController
     }
 
     /** Create a new time slot */
-    #[Route('/new', name: 'app_time_slot_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $timeSlot = new TimeSlot();
@@ -49,7 +49,7 @@ final class TimeSlotController extends AbstractController
     }
 
     /** Show one time slot */
-    #[Route('/{id}', name: 'app_time_slot_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(TimeSlot $timeSlot): Response
     {
         return $this->render('time_slot/show.html.twig', [
@@ -58,7 +58,7 @@ final class TimeSlotController extends AbstractController
     }
 
     /** Edit a time slot */
-    #[Route('/{id}/edit', name: 'app_time_slot_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, TimeSlot $timeSlot, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(TimeSlotType::class, $timeSlot);
@@ -77,7 +77,7 @@ final class TimeSlotController extends AbstractController
     }
 
     /** Delete a time slot (CSRF protected) */
-    #[Route('/{id}', name: 'app_time_slot_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, TimeSlot $timeSlot, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$timeSlot->getId(), $request->getPayload()->getString('_token'))) {

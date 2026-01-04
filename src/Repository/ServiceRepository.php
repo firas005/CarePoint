@@ -16,6 +16,28 @@ class ServiceRepository extends ServiceEntityRepository
         parent::__construct($registry, Service::class);
     }
 
+    /** Persist a Service entity */
+    public function save(Service $entity, bool $flush = false): void
+    {
+        $em = $this->getEntityManager();
+        $em->persist($entity);
+
+        if ($flush) {
+            $em->flush();
+        }
+    }
+
+    /** Remove a Service entity */
+    public function remove(Service $entity, bool $flush = false): void
+    {
+        $em = $this->getEntityManager();
+        $em->remove($entity);
+
+        if ($flush) {
+            $em->flush();
+        }
+    }
+
     //    /**
     //     * @return Service[] Returns an array of Service objects
     //     */

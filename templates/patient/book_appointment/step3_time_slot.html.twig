@@ -10,43 +10,60 @@
                 <h1 style="margin: 0 0 0.5rem 0;">Pick a time slot</h1>
                 <p class="muted" style="margin: 0;">Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</p>
             </div>
-            <a class="btn secondary" href="{{ path('patient_select_doctor', { specialityId: doctor.specialities|first ? doctor.specialities|first.id : 0 }) }}">← Back to doctors</a>
+            <a class="btn secondary" href="{{ path('patient_select_doctor', { specialitySlug: doctor.specialities|first ? doctor.specialities|first.slug : 'all' }) }}">← Back to doctors</a>
         </div>
 
         {% if slots is empty %}
-            <p class="muted">No open slots in the next 30 days.</p>
+            <p class="muted">No open slots in the upcoming days.</p>
         {% else %}
             {% set dayKeys = {} %}
             {% for slot in slots %}
                 {% set day = slot.startTime|date('Y-m-d') %}
                 {% set dayKeys = dayKeys|merge({ (day): day }) %}
             {% endfor %}
-            <div class="card" style="position:sticky; top:0; z-index:5; background:var(--color-bg-secondary); margin-bottom:12px;">
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <strong style="color:var(--color-text-light);">Filter by day:</strong>
-                    <button type="button" class="btn secondary filter-btn" data-day="all">All</button>
-                    {% for day in dayKeys|keys %}
-                        <button type="button" class="btn secondary filter-btn" data-day="{{ day }}">{{ day|date('D, M j') }}</button>
-                    {% endfor %}
+
+            <div class="slot-filter">
+                <div class="slot-filter__row">
+                    <span class="label">Filter by day</span>
+                    <div class="chip-row">
+                        <button type="button" class="chip filter-btn" data-day="all">All</button>
+                        {% for day in dayKeys|keys %}
+                            <button type="button" class="chip filter-btn" data-day="{{ day }}">{{ day|date('D, M j') }}</button>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
 
-            <div class="stack" id="slotList">
-                {% for slot in slots %}
-                    {% set dayKey = slot.startTime|date('Y-m-d') %}
-                    <div class="card slot-card" data-day="{{ dayKey }}" style="padding:12px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                        <div>
-                            <div class="pill">{{ slot.startTime|date('D, M j') }}</div>
-                            <div>{{ slot.startTime|date('H:i') }} - {{ slot.endTime|date('H:i') }}</div>
+            <div class="day-groups" id="slotList">
+                {% for day in dayKeys|keys %}
+                    <div class="day-group" data-day="{{ day }}">
+                        <div class="day-header">
+                            <div>
+                                <div class="day-title">{{ day|date('D, M j') }}</div>
+                                <div class="day-sub">Available slots</div>
+                            </div>
                         </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            {% if slot.isBooked %}
-                                <span class="pill" style="background:var(--color-border); color:var(--color-text-light);">Booked</span>
-                                <button class="btn secondary" disabled>Unavailable</button>
-                            {% else %}
-                                <span class="pill" style="background:var(--color-bg-primary); color:var(--color-accent-green); border:1px solid var(--color-accent-green);">Available</span>
-                                <a class="btn primary" href="{{ path('patient_select_service', { doctorId: doctor.id, slotId: slot.id }) }}">Select</a>
-                            {% endif %}
+                        <div class="slot-grid">
+                            {% for slot in slots %}
+                                {% set dayKey = slot.startTime|date('Y-m-d') %}
+                                {% if dayKey == day %}
+                                    <div class="slot-card" data-day="{{ dayKey }}">
+                                        <span class="slot-info">
+                                            <div class="slot-time">{{ slot.startTime|date('H:i') }} - {{ slot.endTime|date('H:i') }}</div>
+                                            {% if slot.isBooked %}
+                                                <span class="badge badge-muted">Booked</span>
+                                            {% else %}
+                                                <span class="badge badge-available">Available</span>
+                                            {% endif %}
+                                        </span>
+                                        {% if not slot.isBooked %}
+                                            <button class="btn primary slot-select-btn" data-doctor-id="{{ doctor.id }}" data-slot-id="{{ slot.id }}">Select</button>
+                                        {% else %}
+                                            <button class="btn secondary" disabled>Unavailable</button>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
                         </div>
                     </div>
                 {% endfor %}
@@ -54,17 +71,176 @@
         {% endif %}
 
         <div class="section">
-            <a class="btn secondary" href="{{ path('patient_select_doctor', { specialityId: doctor.specialities|first ? doctor.specialities|first.id : 0 }) }}">Back to doctors</a>
+            <a class="btn secondary" href="{{ path('patient_select_doctor', { specialitySlug: doctor.specialities|first ? doctor.specialities|first.slug : 'all' }) }}">Back to doctors</a>
         </div>
     </div>
 </div>
 
 <style>
-/* Page-specific filter button styles */
-.filter-btn.active {
-    background: var(--color-accent-purple) !important;
-    color: var(--color-bg-primary) !important;
+.slot-filter {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--color-bg-secondary);
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+}
+
+.slot-filter__row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.slot-filter .label {
+    color: var(--color-text-light);
     font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    border: 1px solid var(--color-border);
+    background: rgba(255,255,255,0.05);
+    color: var(--color-text);
+    padding: 8px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chip:hover {
+    border-color: var(--color-accent-purple);
+    color: var(--color-accent-purple);
+}
+
+.chip.active {
+    background: var(--color-accent-purple);
+    color: var(--color-bg-primary);
+    border-color: var(--color-accent-purple);
+    font-weight: 700;
+}
+
+.day-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.day-group {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+}
+
+.day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.day-title {
+    font-weight: 800;
+    color: var(--color-text);
+    letter-spacing: 0.2px;
+}
+
+.day-sub {
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+}
+
+.slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.slot-card {
+    background: linear-gradient(135deg, rgba(167,139,250,0.09), rgba(59,130,246,0.08));
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.slot-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.slot-card form {
+    margin: 0;
+    display: flex;
+}
+
+.slot-select-btn {
+    flex-shrink: 0;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.slot-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-purple);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+}
+
+.slot-time {
+    color: var(--color-text);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+}
+
+.badge-available {
+    background: rgba(74, 222, 128, 0.12);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.4);
+}
+
+.badge-muted {
+    background: rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.35);
+}
+
+@media (max-width: 640px) {
+    .day-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .slot-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
 </style>
 
@@ -80,33 +256,29 @@
     
     function initFilters() {
         const buttons = document.querySelectorAll('.filter-btn');
-        const cards = document.querySelectorAll('.slot-card');
-        
+        const groups = document.querySelectorAll('.day-group');
+
         if (buttons.length === 0) return;
-        
+
         buttons.forEach(function(btn) {
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 const day = this.getAttribute('data-day');
-                
+
                 buttons.forEach(function(b) {
                     b.classList.remove('active');
                 });
-                
                 this.classList.add('active');
-                
+
                 let firstVisible = null;
-                cards.forEach(function(card) {
-                    const cardDay = card.getAttribute('data-day');
-                    if (day === 'all' || cardDay === day) {
-                        card.style.display = 'flex';
-                        if (!firstVisible) firstVisible = card;
-                    } else {
-                        card.style.display = 'none';
-                    }
+                groups.forEach(function(group) {
+                    const groupDay = group.getAttribute('data-day');
+                    const visible = day === 'all' || groupDay === day;
+                    group.style.display = visible ? 'block' : 'none';
+                    if (visible && !firstVisible) firstVisible = group;
                 });
-                
+
                 if (firstVisible && day !== 'all') {
                     setTimeout(function() {
                         firstVisible.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -114,12 +286,46 @@
                 }
             });
         });
-        
+
         const allBtn = document.querySelector('.filter-btn[data-day="all"]');
         if (allBtn) {
             allBtn.classList.add('active');
         }
     }
+    
+    function selectSlot(doctorId, slotId) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ path('patient_select_service') }}';
+        
+        const doctorInput = document.createElement('input');
+        doctorInput.type = 'hidden';
+        doctorInput.name = 'doctor_id';
+        doctorInput.value = doctorId;
+        
+        const slotInput = document.createElement('input');
+        slotInput.type = 'hidden';
+        slotInput.name = 'slot_id';
+        slotInput.value = slotId;
+        
+        form.appendChild(doctorInput);
+        form.appendChild(slotInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+    
+    // Add click event listeners to slot select buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectButtons = document.querySelectorAll('.slot-select-btn');
+        selectButtons.forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const doctorId = this.getAttribute('data-doctor-id');
+                const slotId = this.getAttribute('data-slot-id');
+                selectSlot(doctorId, slotId);
+            });
+        });
+    });
 })();
 </script>
 {% endblock %}

@@ -19,7 +19,7 @@
                             <div class="muted">{{ appointment.timeSlot.startTime|date('D, M j, Y \\a\\t H:i') }}</div>
                             <div class="muted">{{ appointment.service.name }} - ${{ appointment.service.price|number_format(2) }}</div>
                             <div style="margin-top:8px;">
-                                <span class="pill" style="background:{% if appointment.status == 'scheduled' %}#1e40af{% elseif appointment.status == 'completed' %}#065f46{% elseif appointment.status == 'delayed' %}#d97706{% else %}#7c2d12{% endif %}">
+                                <span class="pill" style="background:{% if appointment.status == 'scheduled' %}#1e40af{% elseif appointment.status == 'completed' %}#065f46{% elseif appointment.status == 'delayed' %}#d97706{% elseif appointment.status == 'no-show' %}#9f1239{% else %}#7c2d12{% endif %}">
                                     {{ appointment.status|upper }}
                                 </span>
                             </div>

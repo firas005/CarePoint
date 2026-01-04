@@ -15,11 +15,11 @@ use Symfony\Component\Routing\Attribute\Route;
  * CRUD controller for medical specialities (e.g., Cardiology, Dermatology).
  * Specialities categorize doctors and are used in the booking step 1.
  */
-#[Route('/speciality')]
+#[Route('/admin/specialities', name: 'admin_speciality_')]
 final class SpecialityController extends AbstractController
 {
     /** List all specialities */
-    #[Route(name: 'app_speciality_index', methods: ['GET'])]
+    #[Route(name: 'index', methods: ['GET'])]
     public function index(SpecialityRepository $specialityRepository): Response
     {
         return $this->render('speciality/index.html.twig', [
@@ -28,7 +28,7 @@ final class SpecialityController extends AbstractController
     }
 
     /** Create a new speciality */
-    #[Route('/new', name: 'app_speciality_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $speciality = new Speciality();
@@ -49,7 +49,7 @@ final class SpecialityController extends AbstractController
     }
 
     /** Show one speciality */
-    #[Route('/{id}', name: 'app_speciality_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(Speciality $speciality): Response
     {
         return $this->render('speciality/show.html.twig', [
@@ -58,7 +58,7 @@ final class SpecialityController extends AbstractController
     }
 
     /** Edit a speciality */
-    #[Route('/{id}/edit', name: 'app_speciality_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(SpecialityType::class, $speciality);
@@ -77,7 +77,7 @@ final class SpecialityController extends AbstractController
     }
 
     /** Delete a speciality (CSRF protected) */
-    #[Route('/{id}', name: 'app_speciality_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, Speciality $speciality, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$speciality->getId(), $request->getPayload()->getString('_token'))) {

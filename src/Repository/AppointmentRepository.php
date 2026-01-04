@@ -100,7 +100,7 @@ class AppointmentRepository extends ServiceEntityRepository
     public function findByStatus(string $status): array
     {
         // Validate status to prevent any injection attempts
-        $allowedStatuses = ['pending', 'confirmed', 'completed', 'cancelled'];
+        $allowedStatuses = ['pending', 'confirmed', 'completed', 'cancelled', 'no-show', 'rejected'];
         
         if (!in_array($status, $allowedStatuses)) {
             throw new \InvalidArgumentException('Invalid status: ' . $status);

@@ -68,11 +68,6 @@ class ServiceController extends AbstractController
             throw $this->createNotFoundException('Service not found.');
         }
 
-        $user = $this->getUser();
-        if (!$user instanceof \App\Entity\User || $service->getDoctor() !== $user->getDoctor()) {
-            throw $this->createAccessDeniedException('Cannot delete another doctor\'s service.');
-        }
-
         $this->serviceRepository->remove($service, true);
         $this->addFlash('success', "Service '{$service->getName()}' deleted successfully.");
 

@@ -49,7 +49,8 @@ class DashboardController extends AbstractController
      * 
      * @return Response Rendered dashboard with statistics
      */
-    #[Route('/dashboard', name: 'doctor_dashboard', methods: ['GET'])]
+    #[Route('', name: 'doctor_dashboard', methods: ['GET'])]
+    #[Route('/dashboard', name: 'doctor_dashboard_legacy', methods: ['GET'])]
     public function index(): Response
     {
         // Get currently logged-in user

@@ -15,11 +15,11 @@ use Symfony\Component\Routing\Attribute\Route;
  * CRUD controller for medical services offered by doctors.
  * Services describe what doctors provide (e.g., General Consultation, Blood Test).
  */
-#[Route('/service')]
+#[Route('/admin/services', name: 'admin_service_')]
 final class ServiceController extends AbstractController
 {
     /** List all services */
-    #[Route(name: 'app_service_index', methods: ['GET'])]
+    #[Route(name: 'index', methods: ['GET'])]
     public function index(ServiceRepository $serviceRepository): Response
     {
         return $this->render('service/index.html.twig', [
@@ -28,7 +28,7 @@ final class ServiceController extends AbstractController
     }
 
     /** Create a new service */
-    #[Route('/new', name: 'app_service_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $service = new Service();
@@ -49,7 +49,7 @@ final class ServiceController extends AbstractController
     }
 
     /** Show one service */
-    #[Route('/{id}', name: 'app_service_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(Service $service): Response
     {
         return $this->render('service/show.html.twig', [
@@ -58,7 +58,7 @@ final class ServiceController extends AbstractController
     }
 
     /** Edit a service */
-    #[Route('/{id}/edit', name: 'app_service_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Service $service, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(ServiceType::class, $service);
@@ -77,7 +77,7 @@ final class ServiceController extends AbstractController
     }
 
     /** Delete a service (CSRF protected) */
-    #[Route('/{id}', name: 'app_service_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, Service $service, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$service->getId(), $request->getPayload()->getString('_token'))) {

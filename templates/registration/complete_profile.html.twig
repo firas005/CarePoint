@@ -208,8 +208,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             checkboxes.forEach(checkbox => {
                 const name = (checkbox.dataset.name || '').toLowerCase().trim();
-                // Match if query is empty or name starts with query
-                const shouldShow = !query || name.startsWith(query);
+                // Show when name contains the query anywhere
+                const shouldShow = !query || name.includes(query);
                 checkbox.classList.toggle('hidden', !shouldShow);
                 if (shouldShow) visibleCount++;
             });

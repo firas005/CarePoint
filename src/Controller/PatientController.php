@@ -11,10 +11,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/patient')]
+#[Route('/admin/patients', name: 'admin_patient_')]
 final class PatientController extends AbstractController
 {
-    #[Route(name: 'app_patient_index', methods: ['GET'])]
+    #[Route(name: 'index', methods: ['GET'])]
     public function index(PatientRepository $patientRepository): Response
     {
         return $this->render('patient/index.html.twig', [
@@ -22,7 +22,7 @@ final class PatientController extends AbstractController
         ]);
     }
 
-    #[Route('/new', name: 'app_patient_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $patient = new Patient();
@@ -42,7 +42,7 @@ final class PatientController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_patient_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(Patient $patient): Response
     {
         return $this->render('patient/show.html.twig', [
@@ -50,7 +50,7 @@ final class PatientController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_patient_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Patient $patient, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(PatientType::class, $patient);
@@ -68,7 +68,7 @@ final class PatientController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_patient_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, Patient $patient, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$patient->getId(), $request->getPayload()->getString('_token'))) {

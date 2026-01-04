@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             labels.forEach(label => {
                 const name = (label.dataset.name || '').toLowerCase().trim();
-                const shouldShow = query === '' || name.startsWith(query);
+                const shouldShow = query === '' || name.includes(query);
                 label.classList.toggle('hidden', !shouldShow);
             });
         });

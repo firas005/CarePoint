@@ -97,4 +97,12 @@ class Speciality
     {
         return $this->name ?: 'Speciality #' . $this->id;
     }
+
+    /** Computed slug (not persisted) for clean URLs */
+    public function getSlug(): string
+    {
+        $text = (string) ($this->name ?? '');
+        $slug = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $text), '-'));
+        return $slug !== '' ? $slug : 'speciality';
+    }
 }

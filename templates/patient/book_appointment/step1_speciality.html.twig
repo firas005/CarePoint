@@ -29,7 +29,7 @@
                     <div class="speciality-card{{ loop.index > 8 ? ' hidden' : '' }}" data-name="{{ speciality.name|lower }}">
                         <div class="speciality-icon">🏥</div>
                         <h3>{{ speciality.name }}</h3>
-                        <a class="btn primary" href="{{ path('patient_select_doctor', { specialityId: speciality.id }) }}">Choose doctor →</a>
+                        <a class="btn primary" href="{{ path('patient_select_doctor', { specialitySlug: speciality.slug }) }}">Choose doctor →</a>
                     </div>
                 {% endfor %}
             </div>

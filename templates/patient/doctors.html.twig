@@ -10,8 +10,8 @@
 
         <div style="margin-bottom:24px;">
             <label>Filter by speciality
-                <select onchange="if(this.value) window.location.href='{{ path('patient_doctor_list') }}?speciality=' + this.value; else window.location.href='{{ path('patient_doctor_list') }}'">
-                    <option value="">All specialities</option>
+                <select onchange="if(this.value) window.location.href='{{ path('patient_doctor_list') }}?speciality=' + this.value;">
+                    <option value="">Select a speciality...</option>
                     {% for speciality in specialities %}
                         <option value="{{ speciality.id }}" {% if selectedSpeciality and selectedSpeciality.id == speciality.id %}selected{% endif %}>
                             {{ speciality.name }}
@@ -21,27 +21,31 @@
             </label>
         </div>
 
-        {% if doctors is empty %}
-            <p class="muted" style="text-align:center; padding:32px;">No doctors found.</p>
+        {% if not selectedSpeciality %}
+            <p class="muted" style="text-align:center; padding:48px; font-size:1.1rem;">👆 Please select a speciality to see available doctors</p>
+        {% elseif doctors is empty %}
+            <p class="muted" style="text-align:center; padding:32px;">No doctors found for {{ selectedSpeciality.name }}.</p>
         {% else %}
-            <div class="grid-2">
+            <div class="doctors-grid">
                 {% for doctor in doctors %}
-                    <div class="card" style="padding:16px;">
-                        <h3>Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</h3>
+                    <div class="doctor-card">
+                        <div class="doctor-header">
+                            <h3>Dr. {{ doctor.user.firstName }} {{ doctor.user.lastName }}</h3>
+                        </div>
                         
-                        <div class="muted" style="margin:8px 0;">
+                        <div class="doctor-specialities">
                             {% for spec in doctor.specialities %}
                                 <span class="pill">{{ spec.name }}</span>
                             {% endfor %}
                         </div>
                         
-                        <p class="muted" style="margin:12px 0; font-size:14px;">
+                        <p class="doctor-description">
                             {{ doctor.description|default('No description provided')|slice(0, 100) }}{% if doctor.description and doctor.description|length > 100 %}...{% endif %}
                         </p>
 
-                        <div style="display:flex; gap:8px; margin-top:12px;">
-                            <a class="btn primary" href="{{ path('patient_doctor_view', { id: doctor.id }) }}" style="flex:1;">View Profile</a>
-                            <a class="btn primary" href="{{ path('patient_book_appointment') }}" style="flex:1;">Book Now</a>
+                        <div class="doctor-actions">
+                            <a class="btn primary" href="{{ path('patient_doctor_view', { id: doctor.id }) }}">View Profile</a>
+                            <a class="btn primary" href="{{ path('patient_select_slot', { doctorId: doctor.id }) }}">Book Now</a>
                         </div>
                     </div>
                 {% endfor %}
@@ -53,4 +57,93 @@
         </div>
     </div>
 </div>
+
+<style>
+.doctors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.doctor-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.doctor-card:hover {
+    border-color: var(--color-accent-purple);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.doctor-header {
+    margin: 0;
+}
+
+.doctor-header h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.doctor-specialities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.doctor-specialities .pill {
+    background: var(--color-accent-blue);
+    color: var(--color-bg-primary);
+    padding: 0.375rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.doctor-description {
+    margin: 0;
+    color: var(--color-text-light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    flex-grow: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-wrap: break-word;
+}
+
+.doctor-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: auto;
+}
+
+.doctor-actions .btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.625rem 1rem;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+    .doctors-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .doctor-actions {
+        flex-direction: column;
+    }
+}
+</style>
 {% endblock %}

@@ -50,9 +50,25 @@ class AvailabilityController extends AbstractController
                         if ($end <= $start) {
                             $this->addFlash('error', 'End time must be after start time.');
                         } else {
-                            $this->availabilityService->createAvailability($user->getDoctor(), $dayOfWeek, $start, $end);
-                            $this->availabilityService->generateTimeSlots($this->availabilityRepository->createQueryBuilder('a')->select('MAX(a.id)')->getQuery()->getSingleScalarResult(), 30, 30);
-                            $this->addFlash('success', 'Availability added successfully!');
+                            // Upsert availability for this day (update if exists, otherwise create)
+                            $existing = $this->availabilityRepository->findOneBy([
+                                'doctor' => $user->getDoctor(),
+                                'dayOfWeek' => $dayOfWeek,
+                            ]);
+
+                            if ($existing) {
+                                $existing->setStartTime($start);
+                                $existing->setEndTime($end);
+                                $this->entityManager->flush();
+                                $availabilityId = $existing->getId();
+                                $this->addFlash('success', 'Availability updated for ' . $dayOfWeek . '.');
+                            } else {
+                                $availability = $this->availabilityService->createAvailability($user->getDoctor(), $dayOfWeek, $start, $end);
+                                $availabilityId = $availability->getId();
+                                $this->addFlash('success', 'Availability added successfully!');
+                            }
+
+                            $this->availabilityService->generateTimeSlots($availabilityId, 7, 30);
                         }
                     } catch (\Exception $e) {
                         $this->addFlash('error', 'Failed to add availability: ' . $e->getMessage());
@@ -112,11 +128,28 @@ class AvailabilityController extends AbstractController
                     if ($end <= $start) {
                         $this->addFlash('error', 'End time must be after start time.');
                     } else {
+                        $updatedCount = 0;
                         foreach ($days as $day) {
-                            $this->availabilityService->createAvailability($user->getDoctor(), $day, $start, $end);
+                            $existing = $this->availabilityRepository->findOneBy([
+                                'doctor' => $user->getDoctor(),
+                                'dayOfWeek' => $day,
+                            ]);
+
+                            if ($existing) {
+                                $existing->setStartTime($start);
+                                $existing->setEndTime($end);
+                                $this->entityManager->flush();
+                                $availabilityId = $existing->getId();
+                            } else {
+                                $availability = $this->availabilityService->createAvailability($user->getDoctor(), $day, $start, $end);
+                                $availabilityId = $availability->getId();
+                            }
+
+                            $this->availabilityService->generateTimeSlots($availabilityId, 7, 30);
+                            $updatedCount++;
                         }
-                        $this->availabilityService->generateTimeSlots($this->availabilityRepository->createQueryBuilder('a')->select('MAX(a.id)')->getQuery()->getSingleScalarResult(), 30, 30);
-                        $this->addFlash('success', 'Availability added for ' . count($days) . ' days!');
+
+                        $this->addFlash('success', 'Availability saved for ' . $updatedCount . ' day(s).');
                     }
                 } catch (\Exception $e) {
                     $this->addFlash('error', 'Failed to add availability: ' . $e->getMessage());
@@ -161,7 +194,7 @@ class AvailabilityController extends AbstractController
                         ->getQuery()
                         ->execute();
 
-                    $this->availabilityService->generateTimeSlots($id, 30, 30);
+                    $this->availabilityService->generateTimeSlots($id, 7, 30);
                     $this->addFlash('success', 'Availability updated successfully!');
                 }
             } catch (\Exception $e) {
@@ -183,6 +216,31 @@ class AvailabilityController extends AbstractController
         $availability = $this->availabilityRepository->find($id);
 
         if ($availability && ($user instanceof User) && $availability->getDoctor()?->getId() === $user->getDoctor()?->getId()) {
+            // First remove appointments linked to those time slots, then the slots
+            $timeSlots = $this->timeSlotRepository->createQueryBuilder('t')
+                ->select('t.id')
+                ->andWhere('t.availability = :availability')
+                ->setParameter('availability', $availability)
+                ->getQuery()
+                ->getScalarResult();
+
+            $slotIds = array_map(fn($row) => $row['id'], $timeSlots);
+
+            if (!empty($slotIds)) {
+                // Delete appointments pointing to these slots
+                $this->entityManager->createQuery('DELETE FROM App\Entity\Appointment a WHERE a.timeSlot IN (:slots)')
+                    ->setParameter('slots', $slotIds)
+                    ->execute();
+
+                // Delete the slots themselves
+                $this->timeSlotRepository->createQueryBuilder('t')
+                    ->delete()
+                    ->andWhere('t.id IN (:slots)')
+                    ->setParameter('slots', $slotIds)
+                    ->getQuery()
+                    ->execute();
+            }
+
             $this->entityManager->remove($availability);
             $this->entityManager->flush();
             $this->addFlash('success', 'Availability deleted successfully!');

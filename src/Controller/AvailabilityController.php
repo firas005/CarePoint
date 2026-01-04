@@ -15,11 +15,11 @@ use Symfony\Component\Routing\Attribute\Route;
  * CRUD controller for doctor availability windows (working hours).
  * Availabilities define days and start/end times from which time slots are generated.
  */
-#[Route('/availability')]
+#[Route('/admin/availabilities', name: 'admin_availability_')]
 final class AvailabilityController extends AbstractController
 {
     /** List all availability records */
-    #[Route(name: 'app_availability_index', methods: ['GET'])]
+    #[Route(name: 'index', methods: ['GET'])]
     public function index(AvailabilityRepository $availabilityRepository): Response
     {
         return $this->render('availability/index.html.twig', [
@@ -28,7 +28,7 @@ final class AvailabilityController extends AbstractController
     }
 
     /** Create a new availability window */
-    #[Route('/new', name: 'app_availability_new', methods: ['GET', 'POST'])]
+    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $availability = new Availability();
@@ -49,7 +49,7 @@ final class AvailabilityController extends AbstractController
     }
 
     /** Show one availability window */
-    #[Route('/{id}', name: 'app_availability_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(Availability $availability): Response
     {
         return $this->render('availability/show.html.twig', [
@@ -58,7 +58,7 @@ final class AvailabilityController extends AbstractController
     }
 
     /** Edit an availability window */
-    #[Route('/{id}/edit', name: 'app_availability_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Availability $availability, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(AvailabilityType::class, $availability);
@@ -77,7 +77,7 @@ final class AvailabilityController extends AbstractController
     }
 
     /** Delete an availability window (CSRF protected) */
-    #[Route('/{id}', name: 'app_availability_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'delete', methods: ['POST'])]
     public function delete(Request $request, Availability $availability, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$availability->getId(), $request->getPayload()->getString('_token'))) {

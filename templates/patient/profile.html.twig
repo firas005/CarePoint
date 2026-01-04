@@ -42,7 +42,6 @@
                         <option value="">Select gender</option>
                         <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
                         <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
-                        <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
                     </select>
                 </label>
             {% endif %}
