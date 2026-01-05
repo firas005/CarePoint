@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin | Users{% endblock %}
+
+{% block body %}
+<div class="page">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Admin</p>
+            <h1>Users</h1>
+            <p class="muted">List of all users with their roles.</p>
+        </div>
+        <div class="header-actions">
+            <div class="pill stat-pill">{{ users|length }} total</div>
+            <a class="btn secondary" href="{{ path('admin_dashboard') }}">Back to dashboard</a>
+        </div>
+    </header>
+
+    <section class="card">
+        <header class="card-head">
+            <div>
+                <h3>All users</h3>
+            </div>
+        </header>
+        <div class="table scroll">
+            <div class="table-head">
+                <span>ID</span>
+                <span>Name</span>
+                <span>Email</span>
+                <span>Roles</span>
+                <span>Created</span>
+                <span class="actions-col">Actions</span>
+            </div>
+            {% for user in users %}
+                {% set displayRoles = user.roles|filter(r => r != 'ROLE_USER')|map(r => r|replace({'ROLE_': ''})|lower|capitalize) %}
+                {% set initials = (user.name ?: user.email)|split(' ')|map(v => v|first)|join('')|slice(0,2)|upper %}
+                <div class="table-row" style="--i: {{ loop.index0 }}">
+                    <span class="muted">#{{ user.id }}</span>
+                    <span class="name-cell">
+                        <span class="avatar">{{ initials }}</span>
+                        <span>{{ user.name ?: '—' }}</span>
+                    </span>
+                    <span class="cell-email">{{ user.email }}</span>
+                    <span class="roles">
+                        {% if displayRoles is not empty %}
+                            {% for role in displayRoles %}<span class="chip">{{ role }}</span>{% endfor %}
+                        {% else %}
+                            <span class="chip muted">User</span>
+                        {% endif %}
+                    </span>
+                    <span>{{ user.createdAt ? user.createdAt|date('Y-m-d') : '—' }}</span>
+                    <span class="actions">
+                        <form method="post" action="{{ path('admin_users_promote', {id: user.id}) }}" onsubmit="return confirm('Make this user an admin?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('promote_user_' ~ user.id) }}">
+                            <button type="submit" class="btn inline" {% if 'ROLE_ADMIN' in user.roles %}disabled{% endif %}>Make admin</button>
+                        </form>
+                        <form method="post" action="{{ path('admin_users_delete', {id: user.id}) }}" onsubmit="return confirm('Delete this user? This cannot be undone.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ user.id) }}">
+                            <button type="submit" class="btn inline danger" {% if app.user and app.user.id == user.id %}disabled{% endif %}>Delete</button>
+                        </form>
+                    </span>
+                </div>
+            {% else %}
+                <div class="table-row muted">No users found.</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<style>
+.page { max-width: 1200px; margin: 0 auto; padding: 2.2rem; color: #e2e8f0; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.header-actions { display: flex; align-items: center; gap: 0.6rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; font-size: 0.8rem; margin: 0; }
+.muted { color: #94a3b8; }
+.muted.small { font-size: 0.85rem; }
+.btn { background: #0ea5e9; color: #0b1727; padding: 0.6rem 1rem; border-radius: 0.6rem; text-decoration: none; font-weight: 600; transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; box-shadow: 0 8px 22px rgba(14,165,233,0.25); }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 12px 28px rgba(14,165,233,0.35); }
+.btn.secondary { background: #0b1220; color: #e2e8f0; border: 1px solid #1f2937; }
+
+.card { background: #0f172a; border: 1px solid #162136; border-radius: 1rem; padding: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.35); animation: fadeUp 0.5s ease forwards; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.label { color: #94a3b8; font-size: 0.88rem; margin: 0; }
+.pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.7rem; border-radius: 999px; background: #0b1220; color: #e2e8f0; border: 1px solid #1e293b; font-weight: 600; font-size: 0.9rem; }
+.stat-pill { background: linear-gradient(135deg, #38bdf8, #2563eb); border: none; color: #0b1220; box-shadow: 0 10px 26px rgba(56,189,248,0.35); }
+
+.table { width: 100%; border: 1px solid #162136; border-radius: 0.8rem; overflow: hidden; background: #0b1220; }
+.table-head, .table-row { display: grid; grid-template-columns: 70px 1.1fr 1.4fr 1.2fr 130px 180px; align-items: center; padding: 0.6rem 0.5rem; column-gap: 0.45rem; }
+.table-head { color: #94a3b8; border-bottom: 1px solid #162136; font-size: 0.9rem; background: #0f172a; position: sticky; top: 0; z-index: 1; }
+.table-row { border-bottom: 1px solid #0f172a; opacity: 0; transform: translateY(6px); animation: fadeUp 0.4s ease forwards; animation-delay: calc(0.04s * var(--i, 0)); }
+.table-row:last-child { border-bottom: none; }
+.name-cell { display: inline-flex; align-items: center; gap: 0.55rem; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #2563eb); color: #0b1220; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; box-shadow: 0 8px 20px rgba(56,189,248,0.35); }
+.roles { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.chip { padding: 0.25rem 0.55rem; border-radius: 999px; background: #1e293b; color: #e2e8f0; font-size: 0.82rem; border: 1px solid #2a3b55; }
+.cell-email { overflow-wrap: anywhere; }
+.actions { display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: flex-end; }
+.btn.inline { padding: 0.45rem 0.75rem; border-radius: 0.55rem; background: #0ea5e9; color: #0b1727; border: none; cursor: pointer; font-weight: 700; }
+.btn.inline[disabled] { cursor: not-allowed; opacity: 0.6; }
+.btn.inline.danger { background: #ef4444; color: #0b1220; }
+.scroll { max-height: 460px; overflow: auto; }
+
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 900px) {
+    .table-head, .table-row { grid-template-columns: 60px 1fr 1.2fr 1fr 140px; }
+    .table-head span:nth-child(5), .table-row span:nth-child(5) { display: none; }
+}
+</style>
+{% endblock %}

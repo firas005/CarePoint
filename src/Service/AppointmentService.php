@@ -60,7 +60,8 @@ class AppointmentService
         $appointment->setDoctor($doctor);
         $appointment->setService($service);
         $appointment->setTimeSlot($slot);
-        $appointment->setStatus('pending'); // Change to pending - requires doctor approval
+        // Default to pending so an admin/doctor can approve before confirming
+        $appointment->setStatus('pending');
 
         $slot->setIsBooked(true);
         $slot->setAppointment($appointment);

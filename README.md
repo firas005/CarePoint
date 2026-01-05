@@ -20,6 +20,7 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
 - [Run Tests](#-run-tests)
 - [Troubleshooting](#-troubleshooting)
 - [Contributing](#-contributing)
+- [Deploy to Production](#-deploy-to-production)
 
 
 ## ✨ Features
@@ -408,6 +409,19 @@ Common options:
 - **Missing env vars**: copy `.env` → `.env.local` and set `DATABASE_URL`.
 - **Assets not updating**: ensure CSS is loaded via `<link rel="stylesheet" href="{{ asset('styles/app.css') }}">`; clear browser cache.
 - **Login redirects unexpectedly**: verify roles in `security.yaml` and user roles in DB (`ROLE_DOCTOR`, `ROLE_PATIENT`).
+
+## 🚢 Deploy to Production
+
+Minimal checklist for a safe release:
+
+1) **Set env vars**: copy `.env` → `.env.local` and set `APP_ENV=prod`, `APP_DEBUG=0`, and correct `DATABASE_URL`.
+2) **Install prod deps**: `composer install --no-dev --optimize-autoloader`.
+3) **Migrate DB**: `php bin/console doctrine:migrations:migrate --no-interaction --env=prod`.
+4) **Build assets**: if using AssetMapper, run `php bin/console asset-map:compile --env=prod`; otherwise run your chosen build step.
+5) **Warm cache**: `php bin/console cache:clear --env=prod` then `php bin/console cache:warmup --env=prod`.
+6) **File permissions**: ensure web server can write to `var/cache` and `var/log`.
+7) **Web server docroot**: point Nginx/Apache to `public/`.
+8) **Health check**: hit `/` and `/login` after deploy; verify a sample DB query via `php bin/console doctrine:query:sql "SELECT 1"`.
 
 ## 🤝 Contributing
 

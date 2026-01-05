@@ -12,10 +12,9 @@ use Doctrine\ORM\Mapping as ORM;
  * 
  * BOOKING FLOW:
  * 1. Patient selects speciality → doctor → time slot → service
- * 2. Appointment created with status='pending'
- * 3. Doctor approves → status='confirmed'
- * 4. Appointment happens → status='completed'
- * 5. Or patient cancels → status='cancelled'
+ * 2. Appointment created with status='confirmed' (no doctor approval required by default)
+ * 3. Appointment happens → status='completed'
+ * 4. Or patient cancels → status='cancelled'
  * 
  * RELATIONSHIPS:
  * - Appointment (N) ←→ (1) Patient     (many appointments per patient)
@@ -24,11 +23,11 @@ use Doctrine\ORM\Mapping as ORM;
  * - Appointment (N) ←→ (1) Service     (many appointments use same service)
  * 
  * STATUS VALUES:
- * - 'pending'   : Waiting for doctor approval
- * - 'confirmed' : Doctor approved
+ * - 'pending'   : Optional holding state (not used by default)
+ * - 'confirmed' : Active and scheduled
  * - 'completed' : Appointment finished
  * - 'cancelled' : Patient or doctor cancelled
- * - 'rejected'  : Doctor rejected the request
+ * - 'rejected'  : Doctor rejected the request (optional)
  * 
  * DATABASE TABLE: appointment
  */

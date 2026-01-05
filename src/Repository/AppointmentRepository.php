@@ -114,6 +114,51 @@ class AppointmentRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Breakdown of appointments by status.
+     *
+     * @return array<int, array{status: string, count: int}>
+     */
+    public function getStatusBreakdown(): array
+    {
+        return $this->createQueryBuilder('a')
+            ->select('a.status AS status', 'COUNT(a.id) AS count')
+            ->groupBy('a.status')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Counts of appointments per day for a given date range, based on the associated time slot start time.
+     *
+     * @param \DateTimeImmutable $start Inclusive start date
+     * @param \DateTimeImmutable $end   Exclusive end date
+     *
+     * @return array<int, array{date: string, count: int}> Date format: Y-m-d
+     */
+    public function getCountsByDay(\DateTimeImmutable $start, \DateTimeImmutable $end): array
+    {
+        // Use native SQL for portable DATE grouping
+        $conn = $this->getEntityManager()->getConnection();
+
+        // Use positional parameters to avoid driver differences with named placeholders
+        $sql = <<<SQL
+            SELECT DATE(t.start_time) AS day_key, COUNT(a.id) AS count
+            FROM appointment a
+            INNER JOIN time_slot t ON t.id = a.time_slot_id
+            WHERE t.start_time >= ? AND t.start_time < ?
+            GROUP BY DATE(t.start_time)
+            ORDER BY DATE(t.start_time) ASC
+        SQL;
+
+        $result = $conn->executeQuery($sql, [
+            $start->format('Y-m-d 00:00:00'),
+            $end->format('Y-m-d 00:00:00'),
+        ]);
+
+        return $result->fetchAllAssociative();
+    }
+
 //    /**
 //     * EXAMPLE OF UNSAFE CODE - NEVER DO THIS:
 //     * 

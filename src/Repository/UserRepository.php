@@ -33,6 +33,34 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->flush();
     }
 
+    /**
+     * Counts of users created per day for a date range.
+     *
+     * @param \DateTimeImmutable $start Inclusive start date
+     * @param \DateTimeImmutable $end   Exclusive end date
+     *
+     * @return array<int, array{date: string, count: int}> Date format: Y-m-d
+     */
+    public function getCountsByDay(\DateTimeImmutable $start, \DateTimeImmutable $end): array
+    {
+        $conn = $this->getEntityManager()->getConnection();
+
+        $sql = <<<SQL
+            SELECT DATE(u.created_at) AS day_key, COUNT(u.id) AS count
+            FROM user u
+            WHERE u.created_at >= ? AND u.created_at < ?
+            GROUP BY DATE(u.created_at)
+            ORDER BY DATE(u.created_at) ASC
+        SQL;
+
+        $result = $conn->executeQuery($sql, [
+            $start->format('Y-m-d 00:00:00'),
+            $end->format('Y-m-d 00:00:00'),
+        ]);
+
+        return $result->fetchAllAssociative();
+    }
+
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

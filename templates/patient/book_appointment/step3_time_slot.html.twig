@@ -248,11 +248,7 @@
 (function() {
     'use strict';
     
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initFilters);
-    } else {
-        initFilters();
-    }
+    attachInit();
     
     function initFilters() {
         const buttons = document.querySelectorAll('.filter-btn');
@@ -261,14 +257,14 @@
         if (buttons.length === 0) return;
 
         buttons.forEach(function(btn) {
+            if (btn.dataset.bound === '1') return;
+            btn.dataset.bound = '1';
             btn.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 const day = this.getAttribute('data-day');
 
-                buttons.forEach(function(b) {
-                    b.classList.remove('active');
-                });
+                buttons.forEach(function(b) { b.classList.remove('active'); });
                 this.classList.add('active');
 
                 let firstVisible = null;
@@ -314,18 +310,25 @@
         form.submit();
     }
     
-    // Add click event listeners to slot select buttons
-    document.addEventListener('DOMContentLoaded', function() {
-        const selectButtons = document.querySelectorAll('.slot-select-btn');
-        selectButtons.forEach(function(btn) {
-            btn.addEventListener('click', function(e) {
-                e.preventDefault();
-                const doctorId = this.getAttribute('data-doctor-id');
-                const slotId = this.getAttribute('data-slot-id');
-                selectSlot(doctorId, slotId);
-            });
-        });
+    // Event delegation so Turbo/navigations don't require a reload
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.slot-select-btn');
+        if (!btn) return;
+        e.preventDefault();
+        const doctorId = btn.getAttribute('data-doctor-id');
+        const slotId = btn.getAttribute('data-slot-id');
+        selectSlot(doctorId, slotId);
     });
+
+    function attachInit() {
+        const init = function() { initFilters(); };
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init, { once: true });
+        } else {
+            init();
+        }
+        document.addEventListener('turbo:load', init);
+    }
 })();
 </script>
 {% endblock %}

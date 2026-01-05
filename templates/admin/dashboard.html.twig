@@ -1,0 +1,219 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block body %}
+<div class="layout">
+    <aside class="side">
+        <p class="eyebrow">Admin</p>
+        <h1>Dashboard</h1>
+        <p class="muted">Overview of users, doctors, patients, services, and appointments.</p>
+        <div class="side-actions">
+            <a class="btn" href="{{ path('admin_users_index') }}">Manage Users</a>
+            <a class="btn" href="{{ path('admin_appointments_index') }}">View Appointments</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        {% set totalUsers = counts.users ?: 1 %}
+        {% set totalAppointments = counts.appointments ?: 1 %}
+        <section class="stats">
+            <div class="stat accent" style="--delay: 0s">
+                <div class="stat-top"><span class="label">Total Users</span><span class="pill pill-soft">All roles</span></div>
+                <div class="stat-value">{{ counts.users }}</div>
+                <p class="muted">Patients + Doctors</p>
+            </div>
+            <div class="stat" style="--delay: 0.05s"><div class="stat-top"><span class="label">Patients</span><span class="dot green"></span></div><div class="stat-value">{{ counts.patients }}</div><p class="muted">Active profiles</p><div class="micro" style="--w: {{ ((counts.patients / totalUsers) * 100)|round(0, 'common') }}%"><div class="micro-track"><div class="micro-fill"></div></div><span>{{ ((counts.patients / totalUsers) * 100)|round(0, 'common') }}%</span></div></div>
+            <div class="stat" style="--delay: 0.1s"><div class="stat-top"><span class="label">Doctors</span><span class="dot blue"></span></div><div class="stat-value">{{ counts.doctors }}</div><p class="muted">With availability</p><div class="micro" style="--w: {{ ((counts.doctors / totalUsers) * 100)|round(0, 'common') }}%"><div class="micro-track"><div class="micro-fill"></div></div><span>{{ ((counts.doctors / totalUsers) * 100)|round(0, 'common') }}%</span></div></div>
+            <div class="stat" style="--delay: 0.15s"><div class="stat-top"><span class="label">Services</span><span class="dot yellow"></span></div><div class="stat-value">{{ counts.services }}</div><p class="muted">Medical services</p></div>
+            <div class="stat" style="--delay: 0.2s"><div class="stat-top"><span class="label">Appointments</span><span class="pill pill-soft">All-time</span></div><div class="stat-value">{{ counts.appointments }}</div><p class="muted">Total created</p></div>
+            <div class="stat" style="--delay: 0.25s"><div class="stat-top"><span class="label">Pending</span><span class="pill pill-warning">Action</span></div><div class="stat-value">{{ counts.pendingAppointments }}</div><p class="muted">Awaiting confirmation</p><div class="micro" style="--w: {{ ((counts.pendingAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%"><div class="micro-track"><div class="micro-fill"></div></div><span>{{ ((counts.pendingAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%</span></div></div>
+            <div class="stat" style="--delay: 0.3s"><div class="stat-top"><span class="label">Confirmed</span><span class="dot green"></span></div><div class="stat-value">{{ counts.confirmedAppointments }}</div><p class="muted">Approved & scheduled</p><div class="micro" style="--w: {{ ((counts.confirmedAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%"><div class="micro-track"><div class="micro-fill"></div></div><span>{{ ((counts.confirmedAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%</span></div></div>
+            <div class="stat" style="--delay: 0.35s"><div class="stat-top"><span class="label">Cancelled</span><span class="dot red"></span></div><div class="stat-value">{{ counts.cancelledAppointments }}</div><p class="muted">Cancelled by users</p><div class="micro" style="--w: {{ ((counts.cancelledAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%"><div class="micro-track"><div class="micro-fill"></div></div><span>{{ ((counts.cancelledAppointments / (counts.appointments ?: 1)) * 100)|round(0, 'common') }}%</span></div></div>
+        </section>
+
+        <section class="grid-2">
+            <article class="panel">
+                <header class="panel-header"><div><p class="label">Status breakdown</p><h3>Conversion & health</h3></div></header>
+                <div class="bar-list">
+                    {% set total = charts.statusTotal ?: 1 %}
+                    {% for row in charts.status %}
+                        {% set statusKey = row.status %}
+                        {% set label = {
+                            'pending': 'Pending',
+                            'confirmed': 'Confirmed',
+                            'completed': 'Completed',
+                            'cancelled': 'Cancelled',
+                            'rejected': 'Rejected',
+                            'scheduled': 'Pending'
+                        }[statusKey] ?? statusKey|capitalize %}
+                        {% set class = statusKey in ['pending','confirmed','completed','cancelled','rejected'] ? statusKey : 'pending' %}
+                        {% set pct = ((row.count / total) * 100)|round(1, 'common') %}
+                        <div class="bar-row" style="--delay: {{ loop.index0 * 0.06 }}s">
+                            <div class="bar-label"><span class="pill status-{{ class }}">{{ label }}</span><span class="muted">{{ row.count }} • {{ pct }}%</span></div>
+                            <div class="bar-track"><div class="bar-fill status-{{ class }}" style="--w: {{ pct }}%"></div></div>
+                        </div>
+                    {% else %}
+                        <p class="muted">No appointment data yet.</p>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel">
+                <header class="panel-header"><div><p class="label">User sign-ups</p><h3>Last 7 days</h3></div></header>
+                <div class="bar-list">
+                    {% set totalUsers = charts.usersDaily.total ?: 1 %}
+                    {% for label in charts.usersDaily.labels %}
+                        {% set count = charts.usersDaily.series[loop.index0] %}
+                        {% set pct = ((count / totalUsers) * 100)|round(1, 'common') %}
+                        <div class="bar-row" style="--delay: {{ loop.index0 * 0.05 }}s">
+                            <div class="bar-label"><span class="pill pill-soft">{{ label }}</span><span class="muted">{{ count }} • {{ pct }}%</span></div>
+                            <div class="bar-track"><div class="bar-fill" style="--w: {{ pct }}%"></div></div>
+                        </div>
+                    {% else %}
+                        <p class="muted">No sign-ups yet.</p>
+                    {% endfor %}
+                </div>
+                <p class="muted small">Percent of total sign-ups in the last 7 days.</p>
+            </article>
+        </section>
+
+        <section class="grid-2 tall">
+            <article class="panel">
+                <header class="panel-header"><div><p class="label">Recent Users</p><h3>Latest sign-ups</h3></div><a class="link" href="{{ path('admin_users_index') }}">View all</a></header>
+                <div class="table user-table scrollable">
+                    <div class="table-head"><span>ID</span><span>Name</span><span class="cell-email">Email</span><span class="cell-roles">Roles</span></div>
+                    {% for user in latestUsers %}
+                        {% set displayRoles = user.roles|filter(r => r != 'ROLE_USER')|map(r => r|replace({'ROLE_': ''})|lower|capitalize) %}
+                        <div class="table-row" style="--delay: {{ loop.index0 * 0.04 }}s"><span>#{{ user.id }}</span><span>{{ user.name }}</span><span class="cell-email">{{ user.email }}</span><span class="cell-roles">{{ displayRoles is not empty ? displayRoles|join(', ') : 'User' }}</span></div>
+                    {% else %}
+                        <div class="table-row muted">No users found.</div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="panel">
+                <header class="panel-header"><div><p class="label">Recent Appointments</p><h3>Latest activity</h3></div><a class="link" href="{{ path('admin_appointments_index') }}">View all</a></header>
+                <div class="table appointment-table scrollable">
+                    <div class="table-head"><span>ID</span><span>Status</span><span>Doctor</span><span>Patient</span><span class="cell-time">Time</span></div>
+                    {% for appointment in latestAppointments %}
+                        {% set statusKey = appointment.status %}
+                        {% set statusLabel = {
+                            'pending': 'Pending',
+                            'confirmed': 'Confirmed',
+                            'completed': 'Completed',
+                            'cancelled': 'Cancelled',
+                            'rejected': 'Rejected',
+                            'scheduled': 'Pending'
+                        }[statusKey] ?? statusKey|capitalize %}
+                        {% set statusClass = statusKey in ['pending','confirmed','completed','cancelled','rejected'] ? statusKey : 'pending' %}
+                        <div class="table-row" style="--delay: {{ loop.index0 * 0.04 }}s">
+                            <span>#{{ appointment.id }}</span>
+                            <span class="pill status-{{ statusClass }}">{{ statusLabel }}</span>
+                            <span>{{ appointment.doctor ? appointment.doctor.user.name : '—' }}</span>
+                            <span>{{ appointment.patient ? appointment.patient.user.name : '—' }}</span>
+                            <span class="cell-time">{% if appointment.timeSlot %}{{ appointment.timeSlot.startTime|date('Y-m-d H:i') }}{% else %}—{% endif %}</span>
+                        </div>
+                    {% else %}
+                        <div class="table-row muted">No appointments found.</div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+
+<style>
+/* Layout */
+.layout { max-width: 1180px; margin: 0 auto; padding: 1.4rem; display: grid; grid-template-columns: 240px 1fr; gap: 1rem; color: #e2e8f0; font-size: 15px; opacity: 0; transform: translateY(8px); animation: fadeUp 0.6s ease forwards; }
+.side { position: sticky; top: 1rem; align-self: start; background: #0b1220; border: 1px solid #162136; border-radius: 0.85rem; padding: 1rem; box-shadow: 0 8px 28px rgba(0,0,0,0.28); animation: slideIn 0.7s ease forwards; animation-delay: 0.05s; }
+.side h1 { font-size: 1.35rem; margin: 0.2rem 0 0.45rem; }
+.side-actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.7rem; }
+.main { display: flex; flex-direction: column; gap: 0.8rem; animation: fadeUp 0.8s ease forwards; animation-delay: 0.12s; }
+
+/* Typography & pills */
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; font-size: 0.78rem; margin: 0; }
+.muted { color: #94a3b8; }
+.muted.small { font-size: 0.84rem; }
+.btn { background: #0ea5e9; color: #0b1727; padding: 0.6rem 0.9rem; border-radius: 0.55rem; text-decoration: none; font-weight: 600; text-align: center; transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease; box-shadow: 0 8px 22px rgba(14,165,233,0.25); }
+.btn:hover { filter: brightness(1.05); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(14,165,233,0.35); }
+.pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; background: #1e293b; color: #e2e8f0; }
+.pill-soft { background: #38bdf822; color: #38bdf8; }
+.pill-warning { background: #f59e0b22; color: #fcd34d; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot.green { background: #22c55e; }
+.dot.blue { background: #38bdf8; }
+.dot.yellow { background: #eab308; }
+.dot.red { background: #ef4444; }
+.label { color: #94a3b8; font-size: 0.88rem; margin: 0; }
+
+/* Stats grid */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; }
+.stat { background: #0f172a; border: 1px solid #162136; border-radius: 0.75rem; padding: 0.85rem; box-shadow: 0 4px 16px rgba(0,0,0,0.2); opacity: 0; transform: translateY(10px); animation: fadeUp 0.6s ease forwards; animation-delay: var(--delay, 0s); will-change: transform, opacity; }
+.stat-top { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.stat-value { font-size: 1.6rem; font-weight: 700; margin: 0.05rem 0 0.05rem; line-height: 1.2; }
+.stat.accent { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); border: none; color: #e2e8f0; }
+.stat.accent .muted, .stat.accent .label { color: #d9ecff; }
+
+/* Panels */
+.panel { background: #0f172a; border: 1px solid #162136; border-radius: 0.8rem; padding: 0.9rem; box-shadow: 0 4px 16px rgba(0,0,0,0.2); opacity: 0; transform: translateY(12px); animation: fadeUp 0.65s ease forwards; animation-delay: 0.1s; will-change: transform, opacity; }
+.panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.8rem; }
+.grid-2.tall { align-items: stretch; }
+
+/* Tables */
+.table { width: 100%; }
+.table-head, .table-row { display: grid; grid-template-columns: 80px 160px 1fr 1fr 170px; padding: 0.45rem 0.25rem; align-items: center; column-gap: 0.35rem; }
+.table-head { color: #94a3b8; font-size: 0.88rem; border-bottom: 1px solid #1e293b; }
+.table-row { border-bottom: 1px solid #0b1220; opacity: 0; transform: translateY(8px); animation: fadeUp 0.5s ease forwards; animation-delay: var(--delay, 0s); }
+.table-row:last-child { border-bottom: none; }
+.link { color: #38bdf8; text-decoration: none; }
+.status-pending { background: #f59e0b22; color: #fcd34d; }
+.status-confirmed { background: #22c55e22; color: #86efac; }
+.status-completed { background: #0ea5e922; color: #67e8f9; }
+.status-cancelled, .status-rejected { background: #ef444422; color: #fca5a5; }
+
+.table.appointment-table .table-head,
+.table.appointment-table .table-row { grid-template-columns: 70px 140px 1fr 1fr 170px; }
+.table.appointment-table .table-head span:last-child,
+.table.appointment-table .table-row span:last-child,
+.cell-time { text-align: right; white-space: nowrap; justify-self: end; display: inline-block; }
+
+/* Bars & charts */
+.bar-list { display: flex; flex-direction: column; gap: 0.65rem; }
+.bar-row { display: flex; flex-direction: column; gap: 0.3rem; }
+.bar-label { display: flex; align-items: center; justify-content: space-between; }
+.bar-track { background: #0b1220; border: 1px solid #1e293b; border-radius: 999px; overflow: hidden; height: 12px; }
+.bar-fill { height: 100%; border-radius: 999px; width: 0; background-size: 200% 200%; background-image: linear-gradient(90deg, #38bdf8 0%, #2563eb 50%, #38bdf8 100%); animation: growBar 0.85s ease forwards, shimmer 3s linear infinite; animation-delay: var(--delay, 0s), calc(var(--delay, 0s) + 0.6s); }
+
+.chart-bars { display: grid; grid-template-columns: repeat(7, 1fr); align-items: end; gap: 0.45rem; height: 140px; margin-top: 0.4rem; }
+.chart-bar { background: #0b1220; border: 1px solid #1e293b; border-radius: 0.4rem; padding: 0.2rem; display: flex; align-items: flex-end; overflow: hidden; }
+.chart-bar-fill { width: 100%; background: linear-gradient(180deg, #38bdf8, #2563eb); border-radius: 0.32rem; height: 0; animation: growHeight 0.85s ease forwards, shimmerY 3s linear infinite; animation-delay: var(--delay, 0s), calc(var(--delay, 0s) + 0.6s); transform-origin: bottom; }
+.chart-labels { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; color: #94a3b8; margin-top: 0.4rem; font-size: 0.85rem; }
+
+.chart-alt .chart-bar-fill.alt { background: linear-gradient(180deg, #a855f7, #6366f1); }
+
+.micro { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; color: #94a3b8; font-size: 0.82rem; }
+.micro-track { flex: 1; height: 6px; background: #0b1220; border-radius: 999px; border: 1px solid #162136; overflow: hidden; }
+.micro-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #0ea5e9); width: var(--w, 0%); border-radius: 999px; }
+
+
+.table.user-table .table-head, .table.user-table .table-row { grid-template-columns: 70px 140px 1fr 0.9fr; }
+.cell-email, .cell-roles { overflow-wrap: anywhere; word-break: break-word; display: inline-block; max-width: 100%; }
+.scrollable { max-height: 280px; overflow-y: auto; padding-right: 4px; }
+
+@keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes growBar { from { width: 0; } to { width: var(--w, 0); } }
+@keyframes growHeight { from { height: 0; } to { height: var(--h, 0); } }
+@keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes shimmerY { from { background-position: 50% 0%; } to { background-position: 50% 200%; } }
+
+@media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; padding: 1.2rem; } .side { position: static; } }
+@media (max-width: 720px) { .table-head, .table-row { grid-template-columns: 60px 1fr 1fr; } .table-head span:nth-child(n+4), .table-row span:nth-child(n+4) { display: none; } }
+</style>
+{% endblock %}
