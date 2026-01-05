@@ -13,6 +13,7 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
 - [Tech Stack](#-tech-stack)
 - [Installation](#-installation)
 - [Usage](#-usage)
+- [Admin Access](#-admin-access)
 - [Project Structure](#-project-structure)
 - [Database Schema](#-database-schema)
 - [Security Features](#-security-features)
@@ -200,6 +201,18 @@ A comprehensive web-based appointment management system built with Symfony 7.3, 
    - Approve or reject appointments
    - Track upcoming appointments
 4. **Manage Services:** Add/edit medical services you offer
+
+### Admin Access
+
+- **Dashboard:** `/admin` shows overview cards (status breakdown, recent users/appointments, 7-day sign-up percentages).
+- **Users page:** `/admin/users` read-only list with promote/delete actions (self-delete prevented).
+- **Appointments page:** `/admin/appointments` read-only list of latest appointments with status and timing.
+- **Roles needed:** `ROLE_ADMIN`.
+- **Create/promote admin via CLI:**
+  ```bash
+  php bin/console app:create-admin admin@example.com MyStrongP@ss First Last
+  ```
+  Grants `ROLE_ADMIN` (and `ROLE_USER`) to an existing user or creates a new one with the provided credentials.
 
 ## 📁 Project Structure
 
