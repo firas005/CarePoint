@@ -7,6 +7,9 @@
  * to help developers understand security best practices.
  */
 
+// Project security methods: Symfony firewall with a custom authenticator (App\Security\AppCustomAuthenticator),
+// password hashing (password_hashers), CSRF protection for forms, role-based access control (ROLE_ADMIN/ROLE_DOCTOR/ROLE_PATIENT),
+// remember_me, logout, and an entity user provider.
 // ============================================================================
 // 1. SQL INJECTION PREVENTION
 // ============================================================================
